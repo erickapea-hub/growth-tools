@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Carepatron · SEO Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#faf9f7;--surface:#fff;--s2:#f3f1ed;--s3:#e8e5df;
+  --border:#ddd9d1;--text:#1a1815;--muted:#6b6560;--muted2:#9a958e;
+  --teal:#0d9488;--teal-l:#ccfbf1;--teal-d:#0f766e;
+  --red:#dc2626;--red-l:#fef2f2;
+  --orange:#ea580c;--orange-l:#fff7ed;
+  --blue:#2563eb;--blue-l:#eff6ff;
+  --green:#16a34a;--green-l:#f0fdf4;
+  --purple:#7c3aed;--purple-l:#f5f3ff;
+  --r:12px;--rs:8px;--sh:0 2px 8px rgba(0,0,0,.06)
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:14px;line-height:1.6}
+
+.api-bar{padding:7px 22px;font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border)}
+.api-bar.checking{background:#fefce8;color:#854d0e}
+.api-bar.ok{background:var(--green-l);color:#166534}
+.api-bar.error{background:var(--red-l);color:#991b1b}
+.api-bar-left{display:flex;align-items:center;gap:8px}
+.api-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.api-key-input{padding:5px 10px;border:1px solid currentColor;border-radius:var(--rs);font-family:'JetBrains Mono',monospace;font-size:11px;width:340px;opacity:.8;outline:none;background:rgba(255,255,255,.6)}
+.api-key-input::placeholder{opacity:.6}
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:11px 22px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:32px;height:32px;background:linear-gradient(135deg,var(--teal),var(--teal-d));border-radius:8px;display:flex;align-items:center;justify-content:center}
+.logo-mark svg{width:16px;height:16px;fill:#fff}
+.logo-text{font-family:'Instrument Serif',serif;font-size:18px}
+.logo-badge{font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--teal-l);color:var(--teal-d);padding:3px 8px;border-radius:20px}
+.hdr-right{display:flex;align-items:center;gap:8px}
+.ser-chip{display:flex;align-items:center;gap:10px;padding:6px 13px;background:var(--s2);border:1px solid var(--border);border-radius:var(--r);cursor:pointer;transition:.15s}
+.ser-chip:hover{border-color:var(--teal);background:var(--teal-l)}
+.ser-chip-meta{display:flex;flex-direction:column;gap:1px}
+.ser-chip-label{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.ser-chip-sub{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2)}
+.ser-chip-score{font-family:'Instrument Serif',serif;font-size:24px;line-height:1}
+.btn{padding:7px 13px;border-radius:var(--rs);border:none;font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:5px;transition:.15s}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--border)}
+.btn-ghost:hover{background:var(--s2);color:var(--text)}
+.btn-teal{background:var(--teal);color:#fff;box-shadow:0 2px 8px rgba(13,148,136,.25)}
+.btn-teal:hover{background:var(--teal-d)}
+.btn-teal:disabled{background:var(--s3);color:var(--muted);cursor:not-allowed;box-shadow:none}
+.btn-sm{padding:5px 11px;font-size:11px}
+.btn-red{background:var(--red);color:#fff}
+.btn-red:hover{background:#b91c1c}
+
+main{max-width:900px;margin:0 auto;padding:28px 22px}
+
+/* ── TABS ── */
+.main-tabs{display:flex;gap:4px;margin-bottom:24px;border-bottom:2px solid var(--border);padding-bottom:0}
+.main-tab{padding:10px 18px;font-size:13px;font-weight:600;color:var(--muted);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-2px;transition:.15s}
+.main-tab:hover{color:var(--text)}
+.main-tab.active{color:var(--teal-d);border-bottom-color:var(--teal)}
+.main-tab-content{display:none}
+.main-tab-content.active{display:block}
+
+/* ── DASHBOARD ── */
+.dash-header{margin-bottom:20px}
+.dash-title{font-family:'Instrument Serif',serif;font-size:26px;margin-bottom:4px}
+.dash-sub{font-size:13px;color:var(--muted)}
+.dash-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.dash-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px 20px;box-shadow:var(--sh)}
+.dash-card-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.dash-score-row{display:flex;align-items:baseline;gap:8px}
+.dash-score-big{font-family:'Instrument Serif',serif;font-size:48px;line-height:1}
+.dash-score-denom{font-size:14px;color:var(--muted)}
+.dash-score-date{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted2);margin-top:4px}
+.dash-bar{height:6px;background:var(--s3);border-radius:99px;overflow:hidden;margin-top:10px}
+.dash-bar-fill{height:100%;border-radius:99px;transition:width .5s}
+.history-table{width:100%;border-collapse:collapse;font-size:13px}
+.history-table th{text-align:left;font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:8px 12px;border-bottom:1px solid var(--border)}
+.history-table td{padding:9px 12px;border-bottom:1px solid var(--border)}
+.history-table tr:last-child td{border:none}
+.history-table tr:hover td{background:var(--s2)}
+.run-badge{font-family:'JetBrains Mono',monospace;font-size:10px;padding:3px 8px;border-radius:4px;font-weight:600}
+.sprint-list{display:flex;flex-direction:column;gap:8px}
+.sprint-item{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--s2);border-radius:var(--rs);font-size:13px}
+.sprint-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sprint-title{flex:1;font-weight:500}
+.sprint-status{font-size:11px;font-weight:600;padding:3px 9px;border-radius:20px}
+.empty-dash{text-align:center;padding:48px 24px;color:var(--muted)}
+.empty-dash-icon{font-size:36px;margin-bottom:12px}
+.empty-dash-text{font-size:14px}
+.empty-dash-hint{font-size:12px;margin-top:6px;color:var(--muted2)}
+
+/* ── HOW TO USE ── */
+.how-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:20px}
+.how-toggle{display:flex;align-items:center;justify-content:space-between;padding:13px 18px;cursor:pointer;user-select:none}
+.how-toggle:hover{background:var(--s2)}
+.how-toggle-title{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+.how-toggle-arrow{font-size:11px;color:var(--muted2);transition:.2s}
+.how-box.open .how-toggle-arrow{transform:rotate(180deg)}
+.how-body{display:none;padding:0 18px 18px}
+.how-box.open .how-body{display:block}
+.how-steps{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:4px}
+.how-step{background:var(--s2);border-radius:var(--rs);padding:14px 16px}
+.how-step-num{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;color:var(--teal-d);background:var(--teal-l);padding:2px 7px;border-radius:4px;display:inline-block;margin-bottom:7px}
+.how-step-title{font-weight:600;font-size:13px;margin-bottom:4px}
+.how-step-desc{font-size:12px;color:var(--muted);line-height:1.5}
+.how-tip{margin-top:12px;padding:11px 14px;background:var(--teal-l);border-radius:var(--rs);font-size:12px;color:var(--teal-d);line-height:1.6}
+
+/* ── PHASE FLOW ── */
+.phase-bar{display:flex;align-items:stretch;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;margin-bottom:20px}
+.phase-step{flex:1;padding:11px 14px;display:flex;align-items:center;gap:8px;border-right:1px solid var(--border);transition:.15s}
+.phase-step:last-child{border-right:none}
+.phase-step.active{background:var(--teal-l)}
+.phase-step.done{background:var(--green-l)}
+.phase-step.locked{opacity:.4;pointer-events:none}
+.phase-num{width:22px;height:22px;border-radius:50%;background:var(--s3);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;font-family:'JetBrains Mono',monospace}
+.phase-step.active .phase-num{background:var(--teal);color:#fff}
+.phase-step.done .phase-num{background:var(--green);color:#fff}
+.phase-info{}
+.phase-name{font-size:12px;font-weight:600;line-height:1.2}
+.phase-desc{font-size:10px;color:var(--muted);line-height:1.3;margin-top:1px}
+
+/* ── STEP PANELS ── */
+.step-panel{display:none}
+.step-panel.active{display:block}
+.panel-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px;margin-bottom:14px;box-shadow:var(--sh)}
+.panel-title{font-family:'Instrument Serif',serif;font-size:20px;margin-bottom:4px}
+.panel-sub{font-size:13px;color:var(--muted);margin-bottom:18px;line-height:1.5}
+
+/* summary input */
+.summary-area{width:100%;min-height:140px;padding:14px;border:2px solid var(--border);border-radius:var(--rs);font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.7;resize:vertical;outline:none;background:var(--s2);color:var(--text);transition:.15s}
+.summary-area:focus{border-color:var(--teal);background:var(--surface)}
+.input-mode-tabs{display:flex;gap:4px;margin-bottom:12px}
+.input-mode-tab{padding:6px 13px;border-radius:var(--rs);border:1px solid var(--border);background:var(--surface);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;color:var(--muted);transition:.15s}
+.input-mode-tab.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.s1-drop{border:2px dashed var(--border);border-radius:var(--rs);padding:14px 18px;text-align:center;cursor:pointer;transition:.15s;background:var(--s2);display:flex;align-items:center;gap:14px}
+.s1-drop:hover,.s1-drop.drag{border-color:var(--teal);background:var(--teal-l)}
+.s1-drop.loaded{border-style:solid;border-color:var(--teal);background:var(--green-l)}
+.s1-drop-icon{font-size:22px;flex-shrink:0}
+.s1-drop-text{text-align:left}
+.s1-reading{display:none;text-align:center;padding:14px;background:var(--teal-l);border-radius:var(--rs);font-size:12px;color:var(--teal-d)}
+.s1-read-ok{display:none;padding:10px 13px;background:var(--green-l);border:1px solid #86efac;border-radius:var(--rs);font-size:12px;color:var(--green);margin-top:10px}
+.source-toggle{display:flex;gap:8px;margin-bottom:14px}
+.source-btn{padding:7px 14px;border-radius:var(--rs);border:2px solid var(--border);background:var(--surface);font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:.15s;color:var(--muted)}
+.source-btn.active{border-color:var(--teal);background:var(--teal-l);color:var(--teal-d)}
+.hint-box{background:var(--s2);border-radius:var(--rs);padding:12px 14px;font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:14px}
+.hint-box strong{color:var(--text)}
+
+/* priority picks */
+.priority-grid{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.priority-pick{border:2px solid var(--border);border-radius:var(--r);overflow:hidden;transition:.15s}
+.priority-pick.selected{border-color:var(--teal)}
+.priority-pick-header{display:flex;align-items:center;gap:10px;padding:12px 16px;cursor:pointer;user-select:none}
+.priority-pick-header:hover{background:var(--s2)}
+.pick-checkbox{width:18px;height:18px;border-radius:4px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:.15s}
+.priority-pick.selected .pick-checkbox{background:var(--teal);border-color:var(--teal);color:#fff}
+.pick-tag{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:600;padding:3px 9px;border-radius:4px}
+.pick-title{font-weight:600;font-size:13px;flex:1}
+.pick-count{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+.pick-effort{font-size:11px;font-weight:600;padding:2px 8px;border-radius:4px}
+.effort-low{background:var(--green-l);color:var(--green)}
+.effort-med{background:var(--orange-l);color:var(--orange)}
+.effort-high{background:var(--red-l);color:var(--red)}
+.priority-pick-body{display:none;padding:12px 16px;border-top:1px solid var(--border);font-size:13px;color:var(--muted);background:var(--s2)}
+.priority-pick.open .priority-pick-body{display:block}
+
+/* file slots */
+.file-slots{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.file-slot{border:2px dashed var(--border);border-radius:var(--r);padding:16px;text-align:center;cursor:pointer;transition:.15s;position:relative}
+.file-slot:hover,.file-slot.drag{border-color:var(--teal);background:var(--teal-l)}
+.file-slot.loaded{border-style:solid;border-color:var(--teal);background:linear-gradient(135deg,var(--teal-l),rgba(204,251,241,.4))}
+.file-slot.empty-slot{border-color:var(--s3);background:var(--s2);opacity:.5;cursor:default}
+.slot-icon{font-size:20px;margin-bottom:6px}
+.slot-label{font-weight:600;font-size:12px;margin-bottom:2px}
+.slot-hint{font-size:11px;color:var(--muted)}
+.slot-status{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--teal-d);margin-top:6px;font-weight:500}
+.slot-remove{position:absolute;top:6px;right:8px;background:none;border:none;cursor:pointer;font-size:14px;color:var(--muted2);padding:2px}
+input[type=file]{display:none}
+
+/* loading */
+.loading-box{text-align:center;padding:36px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r)}
+.spinner{width:26px;height:26px;border:3px solid var(--teal-l);border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 14px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.loading-title{font-weight:600;font-size:15px;margin-bottom:4px}
+.loading-sub{font-size:12px;color:var(--muted)}
+.stream-feed{margin-top:16px;text-align:left;max-height:160px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--rs);padding:10px 12px;background:var(--s2)}
+.stream-item{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);padding:2px 0;display:flex;align-items:center;gap:6px}
+
+/* ── RESULTS ── */
+.results-header{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:22px 26px;margin-bottom:16px;box-shadow:var(--sh)}
+.results-top{display:grid;grid-template-columns:auto 1fr;gap:28px;align-items:start}
+.res-score{text-align:center;min-width:90px}
+.res-score-num{font-family:'Instrument Serif',serif;font-size:54px;line-height:1}
+.res-score-lbl{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-top:3px}
+.res-meta{display:flex;flex-direction:column;gap:9px}
+.res-summary{font-size:14px;font-weight:500;line-height:1.5}
+.res-insights{display:flex;flex-direction:column;gap:6px}
+.res-insight{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.5}
+.ri-dot{width:6px;height:6px;border-radius:50%;margin-top:6px;flex-shrink:0}
+.res-bar{height:7px;background:var(--s3);border-radius:99px;overflow:hidden}
+.res-bar-fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--red),var(--orange),var(--green))}
+.res-pills{display:flex;gap:14px;flex-wrap:wrap}
+.res-pill{display:flex;align-items:center;gap:5px;font-size:13px;font-weight:500}
+.res-pill-dot{width:9px;height:9px;border-radius:50%}
+.res-actions{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+
+.export-row{display:flex;align-items:center;justify-content:space-between;padding:12px 18px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:16px}
+.export-meta{font-size:12px;color:var(--muted)}
+.export-meta strong{color:var(--text)}
+.export-btns{display:flex;gap:7px}
+
+/* tabs */
+.res-tabs{display:flex;gap:3px;margin-bottom:16px;border-bottom:2px solid var(--border)}
+.res-tab{padding:9px 15px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;border:none;background:none;border-bottom:2px solid transparent;margin-bottom:-2px;transition:.15s}
+.res-tab.active{color:var(--teal-d);border-bottom-color:var(--teal)}
+.rbadge{display:inline-flex;min-width:18px;height:18px;padding:0 5px;background:var(--s2);border-radius:99px;font-size:10px;font-family:'JetBrains Mono',monospace;margin-left:5px;align-items:center;justify-content:center}
+.res-tab.active .rbadge{background:var(--teal-l);color:var(--teal-d)}
+.res-tab-content{display:none}
+.res-tab-content.active{display:block}
+
+/* issue cards */
+.p-section{margin-bottom:24px}
+.p-label{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;padding:8px 13px;border-radius:var(--rs);margin-bottom:10px}
+.p-crit{background:var(--red-l);color:var(--red)}
+.p-high{background:var(--orange-l);color:var(--orange)}
+.p-med{background:var(--blue-l);color:var(--blue)}
+.p-low{background:var(--green-l);color:var(--green)}
+.issue-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:9px;overflow:hidden}
+.issue-card:hover{box-shadow:var(--sh)}
+.issue-hdr{display:flex;align-items:center;gap:10px;padding:13px 16px;cursor:pointer}
+.issue-hdr:hover{background:var(--s2)}
+.i-cat{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;padding:3px 9px;border-radius:4px;white-space:nowrap}
+.i-title{font-weight:600;font-size:13px;flex:1}
+.i-count{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+.i-effort{font-size:10px;padding:2px 7px;border-radius:4px;font-weight:600}
+.s-badge{font-size:10px;font-weight:600;padding:3px 9px;border-radius:20px}
+.s-tofix{background:var(--red-l);color:var(--red)}
+.s-wip{background:var(--orange-l);color:var(--orange)}
+.s-fixed{background:var(--blue-l);color:var(--blue)}
+.s-done{background:var(--green-l);color:var(--green)}
+.i-chev{color:var(--muted2);font-size:10px;transition:.2s}
+.issue-card.open .i-chev{transform:rotate(180deg)}
+.issue-body{display:none;border-top:1px solid var(--border)}
+.issue-card.open .issue-body{display:block}
+.issue-inner{padding:18px}
+.i-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.blk{margin-bottom:14px}
+.blk:last-child{margin-bottom:0}
+.blk-t{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px}
+.blk p,.blk li{font-size:12px;line-height:1.6}
+.blk ul{padding-left:14px}
+.blk li{margin-bottom:3px}
+.url-block{background:var(--s2);border-radius:var(--rs);padding:10px 12px;margin-top:10px}
+.url-item{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--blue);padding:2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ticket box */
+.ticket-box{background:var(--purple-l);border:1px solid #c4b5fd;border-radius:var(--rs);overflow:hidden;margin-top:14px}
+.ticket-hdr{background:var(--purple);color:#fff;padding:9px 13px;display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:600}
+.ticket-copy{background:rgba(255,255,255,.2);color:#fff;border:none;padding:3px 10px;border-radius:4px;font-size:10px;cursor:pointer;font-family:inherit}
+.ticket-copy:hover{background:rgba(255,255,255,.35)}
+.ticket-body{padding:12px 14px;font-family:'JetBrains Mono',monospace;font-size:11px;line-height:1.8;white-space:pre-wrap;max-height:240px;overflow-y:auto}
+
+/* validation checklist */
+.checklist-box{background:var(--green-l);border:1px solid #86efac;border-radius:var(--rs);overflow:hidden;margin-top:10px}
+.checklist-hdr{background:var(--green);color:#fff;padding:9px 13px;display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:600}
+.checklist-copy{background:rgba(255,255,255,.2);color:#fff;border:none;padding:3px 10px;border-radius:4px;font-size:10px;cursor:pointer;font-family:inherit}
+.checklist-copy:hover{background:rgba(255,255,255,.35)}
+.checklist-body{padding:12px 14px}
+.check-item{display:flex;align-items:flex-start;gap:8px;padding:5px 0;border-bottom:1px solid rgba(134,239,172,.4);font-size:12px}
+.check-item:last-child{border:none}
+.check-box{width:16px;height:16px;border-radius:4px;border:2px solid var(--green);flex-shrink:0;margin-top:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;background:#fff;transition:.15s}
+.check-box.checked{background:var(--green);border-color:var(--green);color:#fff}
+.check-text{flex:1;line-height:1.4}
+
+/* status controls */
+.status-row{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--border)}
+.status-lbl{font-size:11px;font-weight:700;color:var(--muted)}
+.status-btn{padding:5px 11px;border-radius:20px;border:1px solid var(--border);background:var(--surface);font-size:10px;font-weight:600;cursor:pointer;font-family:inherit;transition:.15s}
+.status-btn:hover{border-color:var(--teal);color:var(--teal)}
+.status-btn.active{border-color:currentColor;outline:2px solid currentColor;outline-offset:1px}
+
+/* impact matrix */
+.matrix-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px}
+.matrix-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px;height:320px;margin-top:12px}
+.matrix-cell{border-radius:var(--rs);padding:12px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.matrix-cell-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;opacity:.7}
+.matrix-item{font-size:11px;font-weight:600;padding:4px 8px;border-radius:4px;background:rgba(255,255,255,.7);display:inline-block;margin:2px}
+.mc-do-now{background:var(--green-l);border:1px solid #86efac}
+.mc-plan{background:var(--blue-l);border:1px solid #93c5fd}
+.mc-quick{background:var(--teal-l);border:1px solid #5eead4}
+.mc-skip{background:var(--s2);border:1px solid var(--border)}
+.matrix-axis-x{text-align:center;font-size:11px;color:var(--muted);margin-top:8px;font-weight:600}
+.matrix-axis-y{writing-mode:vertical-rl;text-orientation:mixed;transform:rotate(180deg);font-size:11px;color:var(--muted);font-weight:600;position:absolute;left:-22px;top:50%;transform:translateY(-50%) rotate(180deg)}
+
+/* notes tab */
+.notes-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px}
+.qw-item{background:var(--green-l);border:1px solid #86efac;border-radius:var(--rs);margin-top:7px;overflow:hidden}
+.qw-item-hdr{display:flex;align-items:center;gap:8px;padding:10px 13px;cursor:pointer;font-size:13px;font-weight:500}
+.qw-item-hdr:hover{background:rgba(134,239,172,.3)}
+.qw-item-arrow{font-size:10px;color:var(--green);margin-left:auto;transition:.2s}
+.qw-item.open .qw-item-arrow{transform:rotate(180deg)}
+.qw-item-body{display:none;padding:0 13px 12px;border-top:1px solid #86efac}
+.qw-item.open .qw-item-body{display:block}
+.qw-step{display:flex;gap:8px;padding:5px 0;font-size:12px;border-bottom:1px solid rgba(134,239,172,.4)}
+.qw-step:last-child{border:none}
+.qw-step-num{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:var(--green);background:rgba(255,255,255,.7);width:18px;height:18px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+
+/* sprint summary */
+.sprint-summary{background:var(--teal-l);border:1px solid var(--teal);border-radius:var(--r);padding:16px 20px;margin-bottom:16px}
+.sprint-summary-title{font-weight:700;font-size:13px;color:var(--teal-d);margin-bottom:10px}
+.sprint-items{display:flex;flex-direction:column;gap:6px}
+.sprint-row{display:flex;align-items:center;gap:10px;font-size:13px}
+.sprint-row-num{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--teal-d);background:rgba(255,255,255,.6);padding:2px 7px;border-radius:4px;font-weight:600}
+
+/* modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:500;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal-box{background:var(--surface);border-radius:var(--r);padding:26px;width:340px;box-shadow:0 12px 40px rgba(0,0,0,.15)}
+.modal-title{font-family:'Instrument Serif',serif;font-size:20px;margin-bottom:4px}
+.modal-sub{font-size:12px;color:var(--muted);margin-bottom:18px;line-height:1.5}
+.modal-input{width:100%;padding:11px 14px;border:2px solid var(--border);border-radius:var(--rs);font-family:'Instrument Serif',serif;font-size:38px;text-align:center;outline:none;margin-bottom:14px;background:var(--s2)}
+.modal-input:focus{border-color:var(--teal);background:#fff}
+.modal-btns{display:flex;gap:8px}
+.modal-btns .btn{flex:1;justify-content:center}
+
+.log-table{width:100%;border-collapse:collapse;font-size:12px}
+.log-table th{text-align:left;font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:9px 12px;border-bottom:2px solid var(--border);white-space:nowrap}
+.log-table td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+.log-table tr:hover td{background:var(--s2)}
+.log-table tr:last-child td{border:none}
+.sprint-input{padding:4px 8px;border:1px solid var(--border);border-radius:4px;font-family:inherit;font-size:11px;width:90px;background:var(--surface);outline:none;color:var(--text)}
+.sprint-input:focus{border-color:var(--teal)}
+.sprint-input::placeholder{color:var(--muted2)}
+#toast{position:fixed;bottom:22px;right:22px;background:var(--text);color:#fff;padding:11px 16px;border-radius:var(--rs);font-size:12px;font-weight:500;opacity:0;transform:translateY(8px);transition:.25s;pointer-events:none;z-index:9999}
+#toast.show{opacity:1;transform:translateY(0)}
+
+.cwv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.cwv-metric{background:var(--s2);border-radius:var(--rs);padding:12px 14px;cursor:pointer;border:2px solid transparent;transition:.15s}
+.cwv-metric:hover{border-color:var(--teal);background:var(--teal-l)}
+.cwv-metric-name{font-size:10px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.cwv-metric-val{font-family:'Instrument Serif',serif;font-size:26px;line-height:1}
+.cwv-metric-unit{font-size:10px;color:var(--muted);margin-left:2px}
+.cwv-metric-status{font-size:10px;font-weight:600;margin-top:4px}
+.cwv-metric-date{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted2);margin-top:2px}
+.cwv-good{color:var(--green)}
+.cwv-needs{color:var(--orange)}
+.cwv-poor{color:var(--red)}
+.cwv-device-btn{padding:5px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface);font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;color:var(--muted);transition:.15s}
+.cwv-device-btn.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.cwv-modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.cwv-input-group{display:flex;flex-direction:column;gap:4px}
+.cwv-input-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.cwv-input-hint{font-size:10px;color:var(--muted2)}
+.cwv-input{width:100%;padding:9px 12px;border:2px solid var(--border);border-radius:var(--rs);font-family:'JetBrains Mono',monospace;font-size:16px;outline:none;background:var(--s2);text-align:center}
+.cwv-input:focus{border-color:var(--teal);background:#fff}
+@media(max-width:700px){.i-grid,.file-slots,.how-steps,.dash-grid,.cwv-grid,.cwv-modal-grid{grid-template-columns:1fr}.results-top{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="api-bar checking" id="api-bar">
+  <div class="api-bar-left">
+    <div class="api-dot" id="api-dot" style="background:#ca8a04"></div>
+    <span id="api-bar-msg">Checking API connection...</span>
+  </div>
+  <div id="api-key-area" style="display:none;align-items:center;gap:8px">
+    <input class="api-key-input" type="password" id="api-key-input" placeholder="Paste your Anthropic API key (sk-ant-...)" onkeydown="if(event.key==='Enter')saveApiKey()"/>
+    <button class="btn btn-sm" style="background:#991b1b;color:#fff;border:none" onclick="saveApiKey()">Save key</button>
+    <a href="https://console.anthropic.com/settings/keys" target="_blank" style="font-size:11px;color:inherit;opacity:.8">Get key ↗</a>
+  </div>
+</div>
+
+<header>
+  <div class="logo">
+    <div class="logo-mark"><svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-7 14l-5-5 1.41-1.41L12 14.17l4.59-4.58L18 11l-6 6z"/></svg></div>
+    <span class="logo-text">Carepatron</span>
+    <span class="logo-badge">Tech SEO</span>
+  </div>
+  <div class="hdr-right">
+    <div class="ser-chip" onclick="openSerModal()" title="Update weekly SE Ranking score">
+      <div class="ser-chip-meta">
+        <div class="ser-chip-label">SE Ranking Health</div>
+        <div class="ser-chip-sub" id="ser-date">Last update: never</div>
+      </div>
+      <div class="ser-chip-score" id="ser-score" style="color:var(--muted2)">—</div>
+    </div>
+    <button class="btn btn-ghost btn-sm" onclick="exportBackup()">↓ Backup</button>
+    <button class="btn btn-ghost btn-sm" onclick="startNewRun()">+ New Run</button>
+  </div>
+</header>
+
+<!-- CWV Modal -->
+<div class="modal-overlay" id="cwv-modal" onclick="if(event.target===this)closeCwvModal()">
+  <div class="modal-box" style="width:460px;max-height:90vh;overflow-y:auto">
+    <div class="modal-title">Core Web Vitals</div>
+    <div style="display:flex;gap:6px;margin-bottom:12px">
+      <button class="cwv-device-btn active" id="modal-tab-desktop" onclick="switchModalDevice('desktop')">🖥 Desktop</button>
+      <button class="cwv-device-btn" id="modal-tab-mobile" onclick="switchModalDevice('mobile')">📱 Mobile</button>
+    </div>
+    <div class="modal-sub" id="cwv-modal-sub">Drop a GSC or PageSpeed screenshot (desktop) — Claude reads it. Or enter manually.</div>
+
+    <!-- Screenshot drop zone -->
+    <div id="cwv-drop" style="border:2px dashed var(--border);border-radius:var(--rs);padding:20px;text-align:center;cursor:pointer;margin-bottom:14px;transition:.15s;background:var(--s2)"
+      onclick="document.getElementById('cwv-img-input').click()"
+      ondrop="handleCwvDrop(event)" ondragover="event.preventDefault();document.getElementById('cwv-drop').style.borderColor='var(--teal)'" ondragleave="document.getElementById('cwv-drop').style.borderColor='var(--border)'">
+      <input type="file" id="cwv-img-input" accept="image/*" style="display:none" onchange="handleCwvImg(event)"/>
+      <div id="cwv-drop-preview" style="display:none;margin-bottom:10px"><img id="cwv-preview-img" style="max-width:100%;max-height:140px;border-radius:6px;object-fit:contain"/></div>
+      <div id="cwv-drop-label" style="font-size:13px;font-weight:600">📸 Drop GSC or PageSpeed screenshot here</div>
+      <div style="font-size:11px;color:var(--muted2);margin-top:4px">Claude will read the metrics automatically</div>
+    </div>
+    <div id="cwv-reading" style="display:none;text-align:center;padding:12px;background:var(--teal-l);border-radius:var(--rs);margin-bottom:14px;font-size:13px;color:var(--teal-d)">
+      <span style="display:inline-block;animation:spin .8s linear infinite;margin-right:6px">⟳</span> Reading screenshot...
+    </div>
+    <div id="cwv-read-result" style="display:none;padding:10px 14px;background:var(--green-l);border:1px solid #86efac;border-radius:var(--rs);margin-bottom:14px;font-size:12px;color:var(--green)"></div>
+
+    <!-- Manual inputs -->
+    <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Or enter manually</div>
+    <div class="cwv-modal-grid">
+      <div class="cwv-input-group"><div class="cwv-input-label">LCP (s)</div><input class="cwv-input" type="number" id="cwv-lcp" placeholder="e.g. 4.0" step="0.1" min="0"/><div class="cwv-input-hint">Good &lt;2.5 · Poor &ge;4s</div></div>
+      <div class="cwv-input-group"><div class="cwv-input-label">INP (ms)</div><input class="cwv-input" type="number" id="cwv-inp" placeholder="e.g. 200" step="1" min="0"/><div class="cwv-input-hint">Good &lt;200 · Poor &ge;500ms</div></div>
+      <div class="cwv-input-group"><div class="cwv-input-label">CLS</div><input class="cwv-input" type="number" id="cwv-cls" placeholder="e.g. 0.25" step="0.01" min="0"/><div class="cwv-input-hint">Good &lt;0.1 · Poor &ge;0.25</div></div>
+      <div class="cwv-input-group"><div class="cwv-input-label">FCP (s)</div><input class="cwv-input" type="number" id="cwv-fcp" placeholder="e.g. 1.8" step="0.1" min="0"/><div class="cwv-input-hint">Good &lt;1.8 · Poor &ge;3s</div></div>
+      <div class="cwv-input-group"><div class="cwv-input-label">TTFB (s)</div><input class="cwv-input" type="number" id="cwv-ttfb" placeholder="e.g. 0.6" step="0.1" min="0"/><div class="cwv-input-hint">Good &lt;0.8 · Poor &ge;1.8s</div></div>
+      <div class="cwv-input-group"><div class="cwv-input-label">TBT (ms)</div><input class="cwv-input" type="number" id="cwv-tbt" placeholder="e.g. 150" step="1" min="0"/><div class="cwv-input-hint">Good &lt;200 · Poor &ge;600ms</div></div>
+    </div>
+    <div class="modal-btns" style="margin-top:4px">
+      <button class="btn btn-ghost" onclick="closeCwvModal()">Cancel</button>
+      <button class="btn btn-teal" onclick="saveCwv()">Save Vitals</button>
+    </div>
+  </div>
+</div>
+<!-- SE Ranking Modal -->
+<div class="modal-overlay" id="ser-modal" onclick="if(event.target===this)closeSerModal()">
+  <div class="modal-box">
+    <div class="modal-title">Update Health Score</div>
+    <div class="modal-sub">Enter your current SE Ranking site health score. Update this every 2 weeks when you run an audit.</div>
+    <input class="modal-input" type="number" id="ser-input" min="0" max="100" placeholder="—" onkeydown="if(event.key==='Enter')saveSerScore()"/>
+    <div class="modal-btns">
+      <button class="btn btn-ghost" onclick="closeSerModal()">Cancel</button>
+      <button class="btn btn-teal" onclick="saveSerScore()">Save</button>
+    </div>
+  </div>
+</div>
+
+<main>
+  <!-- MAIN TABS -->
+  <div class="main-tabs">
+    <button class="main-tab active" onclick="switchMainTab('dashboard',this)">📊 Dashboard</button>
+    <button class="main-tab" id="audit-tab-btn" onclick="switchMainTab('audit',this)">🔍 Current Run</button>
+    <button class="main-tab" id="log-tab-btn" onclick="switchMainTab('log',this);renderIssueLog()">📋 Issue Log</button>
+  </div>
+
+  <!-- ══ DASHBOARD TAB ══ -->
+  <div class="main-tab-content active" id="tab-dashboard">
+    <div class="dash-header">
+      <div class="dash-title">Biweekly SEO Runs</div>
+      <div class="dash-sub">Every 2 weeks · max 4 dev tickets per run · track progress over time</div>
+    </div>
+
+    <div class="dash-grid">
+      <div class="dash-card">
+        <div class="dash-card-label">SE Ranking Health Score</div>
+        <div class="dash-score-row">
+          <div class="dash-score-big" id="dash-score-big" style="color:var(--muted2)">—</div>
+          <div class="dash-score-denom" style="color:var(--muted)">/100</div>
+        </div>
+        <div class="dash-score-date" id="dash-score-date">Not tracked yet — click header chip to update</div>
+        <div class="dash-bar"><div class="dash-bar-fill" id="dash-score-bar" style="width:0%;background:var(--muted2)"></div></div>
+      </div>
+      <div class="dash-card">
+        <div class="dash-card-label">Run History</div>
+        <div id="dash-runs-summary" style="font-size:13px;color:var(--muted)">No runs yet.</div>
+      </div>
+    </div>
+
+    <div class="dash-card" style="margin-bottom:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+        <div class="dash-card-label" style="margin-bottom:0">Core Web Vitals</div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button class="cwv-device-btn active" id="cwv-tab-desktop" onclick="switchCwvDevice('desktop')">🖥 Desktop</button>
+          <button class="cwv-device-btn" id="cwv-tab-mobile" onclick="switchCwvDevice('mobile')">📱 Mobile</button>
+          <button class="btn btn-ghost btn-sm" onclick="openCwvModal()">✏ Update</button>
+        </div>
+      </div>
+      <div class="cwv-grid" id="cwv-grid">
+        <div class="cwv-metric" onclick="openCwvModal()"><div class="cwv-metric-name">LCP</div><div class="cwv-metric-val" id="cwv-lcp-val">—</div><div class="cwv-metric-status" id="cwv-lcp-status" style="color:var(--muted2)">Not tracked</div></div>
+        <div class="cwv-metric" onclick="openCwvModal()"><div class="cwv-metric-name">INP</div><div class="cwv-metric-val" id="cwv-inp-val">—</div><div class="cwv-metric-status" id="cwv-inp-status" style="color:var(--muted2)">Not tracked</div></div>
+        <div class="cwv-metric" onclick="openCwvModal()"><div class="cwv-metric-name">CLS</div><div class="cwv-metric-val" id="cwv-cls-val">—</div><div class="cwv-metric-status" id="cwv-cls-status" style="color:var(--muted2)">Not tracked</div></div>
+        <div class="cwv-metric" onclick="openCwvModal()"><div class="cwv-metric-name">FCP</div><div class="cwv-metric-val" id="cwv-fcp-val">—</div><div class="cwv-metric-status" id="cwv-fcp-status" style="color:var(--muted2)">Not tracked</div></div>
+        <div class="cwv-metric" onclick="openCwvModal()"><div class="cwv-metric-name">TTFB</div><div class="cwv-metric-val" id="cwv-ttfb-val">—</div><div class="cwv-metric-status" id="cwv-ttfb-status" style="color:var(--muted2)">Not tracked</div></div>
+        <div class="cwv-metric" onclick="openCwvModal()"><div class="cwv-metric-name">TBT</div><div class="cwv-metric-val" id="cwv-tbt-val">—</div><div class="cwv-metric-status" id="cwv-tbt-status" style="color:var(--muted2)">Not tracked</div></div>
+      </div>
+      <div class="cwv-metric-date" id="cwv-updated" style="margin-top:10px">Click Update to enter your latest scores</div>
+    </div>
+
+    <div class="dash-card" style="margin-bottom:14px">
+      <div class="dash-card-label" style="margin-bottom:12px">All Runs</div>
+      <div id="dash-history">
+        <div class="empty-dash">
+          <div class="empty-dash-icon">📋</div>
+          <div class="empty-dash-text">No audit runs yet</div>
+          <div class="empty-dash-hint">Start a new run from the "Current Run" tab</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="dash-card">
+      <div class="dash-card-label" style="margin-bottom:12px">Current Sprint — Issues Assigned to Dev</div>
+      <div id="dash-sprint">
+        <div style="font-size:13px;color:var(--muted)">No tickets assigned yet. Complete a run and push issues to dev.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ AUDIT TAB ══ -->
+  <div class="main-tab-content" id="tab-audit">
+
+    <!-- HOW TO USE -->
+    <div class="how-box" id="how-box">
+      <div class="how-toggle" onclick="document.getElementById('how-box').classList.toggle('open')">
+        <div class="how-toggle-title">📖 How to use this tool</div>
+        <span class="how-toggle-arrow">▼</span>
+      </div>
+      <div class="how-body">
+        <div class="how-steps">
+          <div class="how-step">
+            <div class="how-step-num">STEP 1</div>
+            <div class="how-step-title">Paste your summary</div>
+            <div class="how-step-desc">From SE Ranking: go to Site Audit → Overview and copy the issues summary. From Screaming Frog: copy the dashboard overview or the top issues list. You don't need the full export — just the summary stats.</div>
+          </div>
+          <div class="how-step">
+            <div class="how-step-num">STEP 2</div>
+            <div class="how-step-title">Claude picks priorities</div>
+            <div class="how-step-desc">Claude reads your summary and selects the top issues to fix. You can deselect any you want to skip. Max 4 go to dev this run.</div>
+          </div>
+          <div class="how-step">
+            <div class="how-step-num">STEP 3</div>
+            <div class="how-step-title">Download issue files</div>
+            <div class="how-step-desc">For each selected issue, go back to Screaming Frog or SE Ranking, filter to that specific issue tab (e.g. "Missing H1"), and export just that CSV. Small files only — not the full 20k crawl.</div>
+          </div>
+          <div class="how-step">
+            <div class="how-step-num">STEP 4</div>
+            <div class="how-step-title">Get tickets + checklists</div>
+            <div class="how-step-desc">Upload up to 4 issue files. Claude analyzes each one and generates a ClickUp-ready ticket plus a validation checklist so you can confirm the fix is working after deployment.</div>
+          </div>
+        </div>
+        <div class="how-tip">💡 <strong>Pro tip:</strong> You only need 1 source — either SE Ranking or Screaming Frog. Use SE Ranking for crawl/indexation issues. Use Screaming Frog for on-page, redirects, and link issues. Both together = most complete picture.</div>
+      </div>
+    </div>
+
+    <!-- PHASE BAR -->
+    <div class="phase-bar" id="phase-bar">
+      <div class="phase-step active" id="ph1">
+        <div class="phase-num">1</div>
+        <div class="phase-info">
+          <div class="phase-name">Paste Summary</div>
+          <div class="phase-desc">SE Ranking or Screaming Frog overview</div>
+        </div>
+      </div>
+      <div class="phase-step locked" id="ph2">
+        <div class="phase-num">2</div>
+        <div class="phase-info">
+          <div class="phase-name">Pick Issues</div>
+          <div class="phase-desc">Claude selects top priorities</div>
+        </div>
+      </div>
+      <div class="phase-step locked" id="ph3">
+        <div class="phase-num">3</div>
+        <div class="phase-info">
+          <div class="phase-name">Upload Files</div>
+          <div class="phase-desc">Up to 4 issue CSVs</div>
+        </div>
+      </div>
+      <div class="phase-step locked" id="ph4">
+        <div class="phase-num">4</div>
+        <div class="phase-info">
+          <div class="phase-name">Results</div>
+          <div class="phase-desc">Tickets + validation checklists</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 1: PASTE SUMMARY ── -->
+    <div class="step-panel active" id="step1">
+      <div class="panel-card">
+        <div class="panel-title">What's your audit showing?</div>
+        <div class="panel-sub">Paste text, upload a file, or drop a screenshot from SE Ranking or Screaming Frog. No need for the full crawl export — summary view is enough.</div>
+
+        <!-- Source toggle -->
+        <div class="source-toggle" style="margin-bottom:12px">
+          <button class="source-btn active" id="src-ser" onclick="setSrc('ser')">📊 SE Ranking</button>
+          <button class="source-btn" id="src-sf" onclick="setSrc('sf')">🐸 Screaming Frog</button>
+          <button class="source-btn" id="src-both" onclick="setSrc('both')">Both</button>
+        </div>
+
+        <!-- Input mode tabs -->
+        <div class="input-mode-tabs">
+          <button class="input-mode-tab active" id="imode-paste" onclick="switchInputMode('paste')">✏️ Paste text</button>
+          <button class="input-mode-tab" id="imode-file" onclick="switchInputMode('file')">📄 Upload file</button>
+          <button class="input-mode-tab" id="imode-screenshot" onclick="switchInputMode('screenshot')">📸 Screenshot</button>
+        </div>
+
+        <div class="hint-box" id="src-hint" style="margin-bottom:12px">
+          <strong>SE Ranking:</strong> Site Audit → Overview tab → copy the issues list (the table showing issue names + counts). Or paste the top-line stats like "847 errors, 234 warnings".
+        </div>
+
+        <!-- PASTE MODE -->
+        <div id="imode-paste-panel">
+          <textarea class="summary-area" id="summary-input" placeholder="Paste your SE Ranking or Screaming Frog summary here...&#10;&#10;Example:&#10;Errors (847): Missing meta descriptions (312), Broken links (45)...&#10;Warnings (234): Missing H1 (89), Slow pages (67)..."></textarea>
+        </div>
+
+        <!-- FILE UPLOAD MODE -->
+        <div id="imode-file-panel" style="display:none">
+          <label class="s1-drop" id="s1-file-drop"
+            ondrop="handleS1FileDrop(event)" ondragover="event.preventDefault();document.getElementById('s1-file-drop').classList.add('drag')" ondragleave="document.getElementById('s1-file-drop').classList.remove('drag')"
+            onclick="document.getElementById('s1-file-input').click()">
+            <input type="file" id="s1-file-input" accept=".csv,.html,.txt,.xlsx,.xls" style="display:none" onchange="handleS1FileInput(event)"/>
+            <div class="s1-drop-icon">📄</div>
+            <div class="s1-drop-text">
+              <div style="font-weight:600;font-size:13px" id="s1-file-label">Drop or click to upload file</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px">CSV · HTML · TXT · XLS — SE Ranking or Screaming Frog export</div>
+              <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--teal-d);margin-top:4px" id="s1-file-status"></div>
+            </div>
+          </label>
+        </div>
+
+        <!-- SCREENSHOT MODE -->
+        <div id="imode-screenshot-panel" style="display:none">
+          <div class="s1-drop" id="s1-img-drop"
+            ondrop="handleS1ImgDrop(event)" ondragover="event.preventDefault();document.getElementById('s1-img-drop').classList.add('drag')" ondragleave="document.getElementById('s1-img-drop').classList.remove('drag')"
+            onclick="document.getElementById('s1-img-input').click()">
+            <input type="file" id="s1-img-input" accept="image/*" style="display:none" onchange="handleS1ImgInput(event)"/>
+            <div id="s1-img-preview" style="display:none;flex-shrink:0"><img id="s1-preview-img" style="max-height:60px;max-width:90px;border-radius:4px;object-fit:contain"/></div>
+            <div class="s1-drop-icon" id="s1-img-icon">📸</div>
+            <div class="s1-drop-text">
+              <div style="font-weight:600;font-size:13px" id="s1-img-label">Drop or click to upload screenshot</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px">SE Ranking · Screaming Frog · any audit summary screen</div>
+            </div>
+          </div>
+          <div class="s1-reading" id="s1-reading">⏳ Claude is reading your screenshot...</div>
+          <div class="s1-read-ok" id="s1-read-ok"></div>
+        </div>
+
+        <div style="display:flex;justify-content:flex-end;margin-top:14px">
+          <button class="btn btn-teal" onclick="runStep1()" id="step1-btn">Analyze priorities →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 2: PICK ISSUES ── -->
+    <div class="step-panel" id="step2">
+      <div class="panel-card">
+        <div class="panel-title">Pick your 4 fixes for this run</div>
+        <div class="panel-sub" id="step2-sub">Claude identified these priorities. Select up to 4 to send to dev this sprint. Uncheck anything already in progress or deprioritized.</div>
+        <div class="priority-grid" id="priority-grid"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+          <button class="btn btn-ghost" onclick="goStep(1)">← Back</button>
+          <div style="display:flex;align-items:center;gap:10px">
+            <span id="pick-count-lbl" style="font-size:12px;color:var(--muted)">0 / 4 selected</span>
+            <button class="btn btn-teal" onclick="runStep2()" id="step2-btn" disabled>Upload files for selected →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── STEP 3: UPLOAD FILES ── -->
+    <div class="step-panel" id="step3">
+      <div class="panel-card">
+        <div class="panel-title">Upload issue files</div>
+        <div class="panel-sub" id="step3-sub">For each issue below, go to Screaming Frog or SE Ranking, filter to that specific tab, and export just that CSV. Drop each file in the matching slot.</div>
+        <div class="file-slots" id="file-slots"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">
+          <button class="btn btn-ghost" onclick="goStep(2)">← Back</button>
+          <button class="btn btn-teal" onclick="runStep3()" id="step3-btn" disabled>Generate tickets →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── LOADING ── -->
+    <div class="loading-box" id="loading-box" style="display:none">
+      <div class="spinner"></div>
+      <div class="loading-title" id="loading-title">Analyzing issues...</div>
+      <div class="loading-sub" id="loading-sub">Claude is reading your files and building tickets</div>
+      <div class="stream-feed" id="stream-feed"></div>
+    </div>
+
+    <!-- ── STEP 4: RESULTS ── -->
+    <div class="step-panel" id="step4">
+
+      <div class="sprint-summary" id="sprint-summary" style="display:none">
+        <div class="sprint-summary-title" id="sprint-summary-title">📦 This sprint — push these to dev</div>
+        <div class="sprint-items" id="sprint-items"></div>
+      </div>
+
+      <div class="results-header" id="results-header"></div>
+
+      <div class="export-row">
+        <div class="export-meta">Run complete · <strong id="run-date"></strong></div>
+        <div class="export-btns">
+          <button class="btn btn-ghost btn-sm" onclick="copyAllTickets()">📋 Copy All Tickets</button>
+          <button class="btn btn-ghost btn-sm" onclick="downloadReport()">↓ Download</button>
+          <button class="btn btn-teal btn-sm" onclick="pushToDashboard()">📊 Save to Dashboard</button>
+        </div>
+      </div>
+
+      <div class="res-tabs" id="res-tabs"></div>
+      <div id="res-tab-contents"></div>
+    </div>
+
+  </div><!-- end audit tab -->
+
+  <!-- ISSUE LOG TAB -->
+  <div class="main-tab-content" id="tab-log">
+    <div class="dash-header">
+      <div class="dash-title">Issue Log</div>
+      <div class="dash-sub">All issues across every run. Assign a sprint to track what went to dev and when.</div>
+    </div>
+
+    <!-- Filters -->
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+      <select id="log-filter-status" onchange="renderIssueLog()" style="padding:7px 11px;border:1px solid var(--border);border-radius:var(--rs);font-family:inherit;font-size:12px;background:var(--surface);outline:none">
+        <option value="">All statuses</option>
+        <option value="tofix">To Fix</option>
+        <option value="wip">In Progress</option>
+        <option value="fixed">Fixed</option>
+        <option value="done">Done</option>
+      </select>
+      <select id="log-filter-priority" onchange="renderIssueLog()" style="padding:7px 11px;border:1px solid var(--border);border-radius:var(--rs);font-family:inherit;font-size:12px;background:var(--surface);outline:none">
+        <option value="">All priorities</option>
+        <option value="Critical">Critical</option>
+        <option value="High">High</option>
+        <option value="Medium">Medium</option>
+        <option value="Low">Low</option>
+      </select>
+      <select id="log-filter-sprint" onchange="renderIssueLog()" style="padding:7px 11px;border:1px solid var(--border);border-radius:var(--rs);font-family:inherit;font-size:12px;background:var(--surface);outline:none">
+        <option value="">All sprints</option>
+      </select>
+      <input id="log-search" type="text" placeholder="Search issues..." oninput="renderIssueLog()" style="padding:7px 11px;border:1px solid var(--border);border-radius:var(--rs);font-family:inherit;font-size:12px;background:var(--surface);outline:none;min-width:180px"/>
+      <div style="margin-left:auto;font-size:12px;color:var(--muted)" id="log-count"></div>
+    </div>
+
+    <div id="issue-log-table"></div>
+  </div>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+// ── STATE ──
+let APP = loadState();
+let selectedIssues = [];
+let uploadedFiles  = {};
+let currentPicks   = [];
+let abortCtrl      = null;
+let summarySource  = 'ser';
+let summaryText    = '';
+
+function loadState(){
+  try{ const s=localStorage.getItem('cp_seo_v3'); if(s) return JSON.parse(s); }catch(e){}
+  return { serHealth:null, cwv:{desktop:{},mobile:{}}, runs:[], currentRun:null, issues:{}, checks:{} };
+}
+function saveState(){ try{ localStorage.setItem('cp_seo_v3',JSON.stringify(APP)); }catch(e){} }
+
+// ── CORE WEB VITALS ──
+const CWV_THRESHOLDS = {
+  lcp:  { good:2.5,  needs:4,    unit:'s',  label:'LCP' },
+  inp:  { good:200,  needs:500,  unit:'ms', label:'INP' },
+  cls:  { good:0.1,  needs:0.25, unit:'',   label:'CLS' },
+  fcp:  { good:1.8,  needs:3,    unit:'s',  label:'FCP' },
+  ttfb: { good:0.8,  needs:1.8,  unit:'s',  label:'TTFB' },
+  tbt:  { good:200,  needs:600,  unit:'ms', label:'TBT' }
+};
+let cwvDevice = 'desktop'; // current view
+let modalDevice = 'desktop'; // current modal device
+
+function cwvStatus(key, val){
+  const t = CWV_THRESHOLDS[key];
+  if(val == null) return {label:'Not tracked', color:'var(--muted2)'};
+  if(val <= t.good) return {label:'Good', color:'var(--green)'};
+  if(val < t.needs) return {label:'Needs work', color:'var(--orange)'};
+  return {label:'Poor', color:'var(--red)'};
+}
+
+function switchCwvDevice(device){
+  cwvDevice = device;
+  ['desktop','mobile'].forEach(d=>{
+    document.getElementById('cwv-tab-'+d)?.classList.toggle('active', d===device);
+  });
+  renderCwv();
+}
+
+function switchModalDevice(device){
+  modalDevice = device;
+  ['desktop','mobile'].forEach(d=>{
+    document.getElementById('modal-tab-'+d)?.classList.toggle('active', d===device);
+  });
+  // Update sub text
+  const sub = document.getElementById('cwv-modal-sub');
+  if(sub) sub.textContent = 'Drop a GSC or PageSpeed screenshot ('+device+') — Claude reads it. Or enter manually.';
+  // Fill inputs from saved data
+  const c = (APP.cwv && APP.cwv[device]) || {};
+  Object.keys(CWV_THRESHOLDS).forEach(k=>{
+    const el = document.getElementById('cwv-'+k); if(el) el.value = c[k] != null ? c[k] : '';
+  });
+  // Reset screenshot UI
+  document.getElementById('cwv-drop').style.borderColor='var(--border)';
+  document.getElementById('cwv-drop-preview').style.display='none';
+  document.getElementById('cwv-drop-label').textContent='📸 Drop GSC or PageSpeed screenshot ('+device+')';
+  document.getElementById('cwv-reading').style.display='none';
+  document.getElementById('cwv-read-result').style.display='none';
+}
+
+function renderCwv(){
+  if(!APP.cwv) APP.cwv = {desktop:{}, mobile:{}};
+  const c = APP.cwv[cwvDevice] || {};
+  Object.keys(CWV_THRESHOLDS).forEach(key=>{
+    const t = CWV_THRESHOLDS[key];
+    const val = c[key];
+    const st = cwvStatus(key, val);
+    const valEl = document.getElementById('cwv-'+key+'-val');
+    const stEl  = document.getElementById('cwv-'+key+'-status');
+    if(valEl){ valEl.textContent = val != null ? val+t.unit : '—'; valEl.style.color = st.color; }
+    if(stEl) { stEl.textContent = st.label; stEl.style.color = st.color; }
+  });
+  const updEl = document.getElementById('cwv-updated');
+  if(updEl){
+    const c2 = APP.cwv[cwvDevice];
+    if(c2 && c2.updatedAt){
+      const d = new Date(c2.updatedAt);
+      const src = c2.source ? ' · '+c2.source : '';
+      updEl.textContent = (cwvDevice==='desktop'?'🖥':'📱')+' Last update: '+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+src;
+    } else {
+      updEl.textContent = 'No '+(cwvDevice)+' data yet — click Update';
+    }
+  }
+}
+
+function openCwvModal(){
+  modalDevice = cwvDevice; // open on same device as dashboard view
+  ['desktop','mobile'].forEach(d=>{
+    document.getElementById('modal-tab-'+d)?.classList.toggle('active', d===modalDevice);
+  });
+  if(!APP.cwv) APP.cwv = {desktop:{}, mobile:{}};
+  const c = APP.cwv[modalDevice] || {};
+  Object.keys(CWV_THRESHOLDS).forEach(k=>{
+    const el = document.getElementById('cwv-'+k); if(el) el.value = c[k] != null ? c[k] : '';
+  });
+  const sub = document.getElementById('cwv-modal-sub');
+  if(sub) sub.textContent = 'Drop a GSC or PageSpeed screenshot ('+modalDevice+') — Claude reads it. Or enter manually.';
+  document.getElementById('cwv-drop').style.borderColor='var(--border)';
+  document.getElementById('cwv-drop-preview').style.display='none';
+  document.getElementById('cwv-drop-label').textContent='📸 Drop GSC or PageSpeed screenshot ('+modalDevice+')';
+  document.getElementById('cwv-reading').style.display='none';
+  document.getElementById('cwv-read-result').style.display='none';
+  document.getElementById('cwv-modal').classList.add('open');
+}
+function closeCwvModal(){ document.getElementById('cwv-modal').classList.remove('open'); }
+function saveCwv(){
+  if(!APP.cwv) APP.cwv = {desktop:{}, mobile:{}};
+  const data = { updatedAt: new Date().toISOString(), source: APP._cwvPendingSource || 'manual entry' };
+  Object.keys(CWV_THRESHOLDS).forEach(k=>{
+    const el = document.getElementById('cwv-'+k);
+    const v = el ? parseFloat(el.value) : NaN;
+    data[k] = isNaN(v) ? null : v;
+  });
+  APP.cwv[modalDevice] = data;
+  APP._cwvPendingSource = null;
+  saveState(); renderCwv(); closeCwvModal();
+  showToast((modalDevice==='desktop'?'🖥 Desktop':'📱 Mobile')+' CWV saved!');
+}
+function handleCwvDrop(e){
+  e.preventDefault();
+  document.getElementById('cwv-drop').style.borderColor='var(--border)';
+  const file = e.dataTransfer.files[0];
+  if(file && file.type.startsWith('image/')) readCwvImage(file);
+}
+function handleCwvImg(e){ const file = e.target.files[0]; if(file) readCwvImage(file); }
+function readCwvImage(file){
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    const base64 = e.target.result.split(',')[1];
+    const mime = file.type;
+    document.getElementById('cwv-preview-img').src = e.target.result;
+    document.getElementById('cwv-drop-preview').style.display='block';
+    document.getElementById('cwv-drop-label').textContent='Reading screenshot...';
+    document.getElementById('cwv-reading').style.display='block';
+    document.getElementById('cwv-read-result').style.display='none';
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
+        body:JSON.stringify({
+          model:'claude-sonnet-4-20250514', max_tokens:600,
+          system:'You extract Core Web Vitals from screenshots. Return ONLY valid JSON, no markdown.',
+          messages:[{role:'user',content:[
+            {type:'image', source:{type:'base64', media_type:mime, data:base64}},
+            {type:'text', text:'Extract Core Web Vitals from this Google Search Console or PageSpeed Insights screenshot. The device type being shown is: '+modalDevice+'.\n\nReturn ONLY this JSON (no markdown):\n{\n  "lcp": <number in seconds or null>,\n  "inp": <number in ms or null>,\n  "cls": <number or null>,\n  "fcp": <number in seconds or null>,\n  "ttfb": <number in seconds or null>,\n  "tbt": <number in ms or null>,\n  "source": "Google Search Console" or "PageSpeed Insights",\n  "notes": "<1 sentence of key findings>"\n}\nFor GSC issue text like \"LCP longer than 4s\" extract 4 for lcp. Use worst/largest value shown per metric. Use null if not visible.'}
+          ]}]
+        })
+      });
+      const data = await res.json();
+      const text = (data.content||[]).map(b=>b.text||'').join('');
+      const parsed = JSON.parse(text.replace(/```json|```/g,'').trim());
+      Object.keys(CWV_THRESHOLDS).forEach(k=>{
+        const el = document.getElementById('cwv-'+k);
+        if(el && parsed[k] != null) el.value = parsed[k];
+      });
+      if(parsed.source) APP._cwvPendingSource = parsed.source;
+      document.getElementById('cwv-reading').style.display='none';
+      document.getElementById('cwv-read-result').style.display='block';
+      document.getElementById('cwv-read-result').textContent='✓ '+(parsed.notes||'Metrics extracted — review and save.');
+      document.getElementById('cwv-drop-label').textContent='✓ Screenshot read — review values below';
+    } catch(err) {
+      document.getElementById('cwv-reading').style.display='none';
+      document.getElementById('cwv-drop-label').textContent='Could not read — enter values manually below';
+      console.error(err);
+    }
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── SE RANKING CHIP ──
+function renderSerChip(){
+  const h=APP.serHealth;
+  const scoreEl=document.getElementById('ser-score');
+  const dateEl=document.getElementById('ser-date');
+  const dashBig=document.getElementById('dash-score-big');
+  const dashDate=document.getElementById('dash-score-date');
+  const dashBar=document.getElementById('dash-score-bar');
+  if(h&&h.score!=null){
+    const c=h.score>=70?'var(--green)':h.score>=40?'var(--orange)':'var(--red)';
+    scoreEl.style.color=c; scoreEl.textContent=h.score;
+    dashBig.style.color=c; dashBig.textContent=h.score;
+    const d=new Date(h.updatedAt);
+    const ds=d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+    dateEl.textContent='Last update: '+ds;
+    dashDate.textContent='Updated '+ds;
+    dashBar.style.width=h.score+'%';
+    dashBar.style.background=c;
+  } else {
+    scoreEl.style.color='var(--muted2)'; scoreEl.textContent='—';
+    dashBig.style.color='var(--muted2)'; dashBig.textContent='—';
+  }
+}
+function openSerModal(){
+  document.getElementById('ser-input').value=APP.serHealth?.score??'';
+  document.getElementById('ser-modal').classList.add('open');
+  setTimeout(()=>document.getElementById('ser-input').focus(),50);
+}
+function closeSerModal(){ document.getElementById('ser-modal').classList.remove('open'); }
+function saveSerScore(){
+  const v=parseInt(document.getElementById('ser-input').value);
+  if(isNaN(v)||v<0||v>100){ showToast('Enter 0–100'); return; }
+  APP.serHealth={score:v,updatedAt:new Date().toISOString()};
+  saveState(); renderSerChip(); closeSerModal();
+  showToast('Health score saved: '+v);
+}
+
+// ── MAIN TABS ──
+function switchMainTab(id,btn){
+  document.querySelectorAll('.main-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.main-tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+}
+
+// ── SOURCE TOGGLE ──
+function setSrc(s){
+  summarySource=s;
+  ['ser','sf','both'].forEach(x=>document.getElementById('src-'+x).classList.remove('active'));
+  document.getElementById('src-'+s).classList.add('active');
+  const hints={
+    ser:'<strong>SE Ranking:</strong> Site Audit → Overview → copy the issues table (names + counts). Or paste the summary stats like "847 errors, 234 warnings, 89 notices".',
+    sf:'<strong>Screaming Frog:</strong> After crawl, go to Reports → Crawl Overview, or just copy the counts from the top tabs (Errors, Warnings etc). You can also paste from the Issues tab.',
+    both:'<strong>Both tools:</strong> Paste SE Ranking summary first, then Screaming Frog summary below it. Label each section so Claude can cross-reference.'
+  };
+  document.getElementById('src-hint').innerHTML=hints[s];
+}
+
+// ── PHASE NAVIGATION ──
+function setPhase(n){
+  [1,2,3,4].forEach(i=>{
+    const el=document.getElementById('ph'+i);
+    el.classList.remove('active','done','locked');
+    if(i<n) el.classList.add('done');
+    else if(i===n) el.classList.add('active');
+    else el.classList.add('locked');
+  });
+  [1,2,3,4].forEach(i=>{
+    const p=document.getElementById('step'+i);
+    if(p) p.classList.toggle('active',i===n);
+  });
+  document.getElementById('loading-box').style.display='none';
+}
+function goStep(n){ setPhase(n); }
+
+// ── STEP 1 INPUT MODES ──
+let s1Mode = 'paste'; // paste | file | screenshot
+let s1FileContent = '';
+let s1ImgBase64 = '';
+let s1ImgMime = '';
+
+function switchInputMode(mode){
+  s1Mode = mode;
+  ['paste','file','screenshot'].forEach(m=>{
+    document.getElementById('imode-'+m).classList.toggle('active', m===mode);
+    document.getElementById('imode-'+m+'-panel').style.display = m===mode ? 'block' : 'none';
+  });
+}
+
+function handleS1FileDrop(e){
+  e.preventDefault();
+  document.getElementById('s1-file-drop').classList.remove('drag');
+  const f = e.dataTransfer.files[0]; if(f) readS1File(f);
+}
+function handleS1FileInput(e){ const f = e.target.files[0]; if(f) readS1File(f); }
+function readS1File(file){
+  const reader = new FileReader();
+  reader.onload = e => {
+    s1FileContent = e.target.result.substring(0, 20000);
+    document.getElementById('s1-file-drop').classList.add('loaded');
+    document.getElementById('s1-file-label').textContent = '✓ ' + file.name;
+    document.getElementById('s1-file-status').textContent = Math.round(file.size/1024) + ' KB loaded';
+    showToast('File loaded: ' + file.name);
+  };
+  reader.readAsText(file);
+}
+
+function handleS1ImgDrop(e){
+  e.preventDefault();
+  document.getElementById('s1-img-drop').classList.remove('drag');
+  const f = e.dataTransfer.files[0]; if(f && f.type.startsWith('image/')) readS1Img(f);
+}
+function handleS1ImgInput(e){ const f = e.target.files[0]; if(f) readS1Img(f); }
+function readS1Img(file){
+  const reader = new FileReader();
+  reader.onload = e => {
+    s1ImgBase64 = e.target.result.split(',')[1];
+    s1ImgMime = file.type;
+    document.getElementById('s1-preview-img').src = e.target.result;
+    document.getElementById('s1-img-preview').style.display = 'block';
+    document.getElementById('s1-img-icon').style.display = 'none';
+    document.getElementById('s1-img-label').textContent = '✓ ' + file.name;
+    document.getElementById('s1-img-drop').classList.add('loaded');
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── STEP 1: ANALYZE SUMMARY ──
+async function runStep1(){
+  // Gather input based on mode
+  let text = '';
+  let useImage = false;
+
+  if(s1Mode === 'paste'){
+    text = document.getElementById('summary-input').value.trim();
+    if(!text){ showToast('Paste a summary first'); return; }
+    summaryText = text;
+  } else if(s1Mode === 'file'){
+    if(!s1FileContent){ showToast('Upload a file first'); return; }
+    text = s1FileContent;
+    summaryText = text;
+  } else if(s1Mode === 'screenshot'){
+    if(!s1ImgBase64){ showToast('Drop a screenshot first'); return; }
+    useImage = true;
+    summaryText = '[screenshot provided]';
+  }
+
+  document.getElementById('step1-btn').disabled=true;
+  document.getElementById('loading-box').style.display='block';
+  document.getElementById('step1').classList.remove('active');
+  document.getElementById('loading-title').textContent='Reading your audit summary...';
+  document.getElementById('loading-sub').textContent='Claude is identifying the top priorities';
+  document.getElementById('stream-feed').innerHTML='';
+
+  // Build message content
+  const userContent = useImage
+    ? [
+        {type:'image', source:{type:'base64', media_type:s1ImgMime, data:s1ImgBase64}},
+        {type:'text', text:`This is a screenshot of a ${summarySource==='ser'?'SE Ranking':summarySource==='sf'?'Screaming Frog':'site audit'} dashboard for Carepatron (carepatron.com, ~20k pages healthcare SaaS). Read all the issues, counts, and stats visible in the screenshot and analyze them.`}
+      ]
+    : `Analyze this ${summarySource==='ser'?'SE Ranking':summarySource==='sf'?'Screaming Frog':'SE Ranking + Screaming Frog'} site audit summary for Carepatron (carepatron.com, ~20k pages healthcare SaaS).
+
+${text}`;
+
+  const prompt = useImage ? userContent : `Analyze this ${summarySource==='ser'?'SE Ranking':summarySource==='sf'?'Screaming Frog':'SE Ranking + Screaming Frog'} site audit summary for Carepatron (carepatron.com, ~20k pages healthcare SaaS).
+
+${text}
+
+Return ONLY valid JSON, no markdown:
+{
+  "overview": "<1 sentence: what is the biggest problem right now>",
+  "issues": [
+    {
+      "id": "P1",
+      "title": "<issue name>",
+      "priority": "Critical|High|Medium|Low",
+      "category": "Indexation|Performance|On-Page|Structured Data|Redirects|Links|Crawlability",
+      "affected_count": <number or 0 if unknown>,
+      "impact": "<1 sentence: why this matters for SEO>",
+      "effort": "Low|Medium|High",
+      "story_points": <1|2|3|5|8 — Fibonacci story points. 1=trivial config change, 2=simple template edit, 3=moderate template work+testing, 5=complex multi-template or logic change, 8=large architectural or cross-system change>,
+      "screaming_frog_tab": "<exact SF tab name to export, e.g. 'Response Codes' or 'Page Titles' or null>",
+      "ser_section": "<SE Ranking section name to export, or null>",
+      "export_hint": "<1 sentence: where to find and export this in the tool>"
+    }
+  ],
+  "recommended_this_run": ["P1","P2","P3","P4"]
+}
+
+Return up to 8 issues total. recommended_this_run should be the top 4 IDs by SEO impact vs effort. Only include issues actually mentioned in the summary.`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:2000,
+        stream:true,
+        system:'You are a senior technical SEO engineer. Return only valid JSON, no markdown, no extra text.',
+        messages:[{role:'user',content: useImage ? userContent : prompt}]
+      })
+    });
+    if(!res.ok){ const e=await res.json(); throw new Error(e.error?.message||'API error'); }
+
+    const reader=res.body.getReader(), dec=new TextDecoder();
+    let raw='', buf='';
+    while(true){
+      const {done,value}=await reader.read(); if(done) break;
+      buf+=dec.decode(value,{stream:true});
+      const lines=buf.split('\n'); buf=lines.pop()||'';
+      for(const line of lines){
+        if(!line.startsWith('data: ')) continue;
+        const d=line.slice(6).trim(); if(d==='[DONE]') continue;
+        try{
+          const evt=JSON.parse(d);
+          if(evt.type==='content_block_delta'&&evt.delta?.text){
+            raw+=evt.delta.text;
+            const sf=document.getElementById('stream-feed');
+            sf.innerHTML='<div class="stream-item"><span style="color:var(--teal)">●</span> Analyzing... '+Math.round(raw.length/4)+' tokens</div>';
+          }
+        }catch(e){}
+      }
+    }
+
+    const parsed=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    currentPicks=parsed.issues||[];
+    renderStep2(parsed);
+    document.getElementById('loading-box').style.display='none';
+    setPhase(2);
+  }catch(err){
+    document.getElementById('loading-box').style.display='none';
+    document.getElementById('step1').classList.add('active');
+    document.getElementById('step1-btn').disabled=false;
+    alert('Error: '+err.message);
+  }
+}
+
+function renderStep2(data){
+  document.getElementById('step2-sub').textContent=data.overview||'Select up to 4 issues to fix this sprint.';
+  const recommended=data.recommended_this_run||[];
+  const grid=document.getElementById('priority-grid');
+  const pColors={Critical:['var(--red-l)','var(--red)'],High:['var(--orange-l)','var(--orange)'],Medium:['var(--blue-l)','var(--blue)'],Low:['var(--green-l)','var(--green)']};
+  const effortCls={Low:'effort-low',Medium:'effort-med',High:'effort-high'};
+
+  grid.innerHTML=(data.issues||[]).map(i=>{
+    const[bg,fg]=pColors[i.priority]||['var(--s2)','var(--muted)'];
+    const isRec=recommended.includes(i.id);
+    return `<div class="priority-pick${isRec?' selected':''}" id="pick-${i.id}" onclick="togglePick('${i.id}')">
+      <div class="priority-pick-header">
+        <div class="pick-checkbox">${isRec?'✓':''}</div>
+        <span class="pick-tag" style="background:${bg};color:${fg}">${i.priority}</span>
+        <span class="pick-title">${i.title}</span>
+        ${i.affected_count?`<span class="pick-count">${i.affected_count} URLs</span>`:''}
+        <span class="pick-effort ${effortCls[i.effort]||''}">${i.effort}</span>
+        ${i.story_points?`<span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--purple);background:var(--purple-l);padding:2px 8px;border-radius:4px">${i.story_points}sp</span>`:''}
+      </div>
+      <div class="priority-pick-body" id="pick-body-${i.id}">
+        <div style="margin-bottom:6px"><strong>Impact:</strong> ${i.impact}</div>
+        ${i.export_hint?`<div style="background:var(--teal-l);border-radius:var(--rs);padding:8px 10px;font-size:11px;color:var(--teal-d);margin-top:6px">📥 <strong>How to export:</strong> ${i.export_hint}</div>`:''}
+      </div>
+    </div>`;
+  }).join('');
+
+  selectedIssues=[...recommended];
+  updatePickCount();
+}
+
+function togglePick(id){
+  const el=document.getElementById('pick-'+id);
+  const body=document.getElementById('pick-body-'+id);
+  if(selectedIssues.includes(id)){
+    selectedIssues=selectedIssues.filter(x=>x!==id);
+    el.classList.remove('selected');
+    el.querySelector('.pick-checkbox').textContent='';
+  } else {
+    if(selectedIssues.length>=4){ showToast('Max 4 issues per run'); return; }
+    selectedIssues.push(id);
+    el.classList.add('selected');
+    el.querySelector('.pick-checkbox').textContent='✓';
+  }
+  updatePickCount();
+}
+
+function updatePickCount(){
+  document.getElementById('pick-count-lbl').textContent=selectedIssues.length+' / 4 selected';
+  document.getElementById('step2-btn').disabled=selectedIssues.length===0;
+}
+
+// ── STEP 2 → 3 ──
+function runStep2(){
+  if(!selectedIssues.length){ showToast('Select at least 1 issue'); return; }
+  const picks=currentPicks.filter(i=>selectedIssues.includes(i.id));
+  buildFileSlots(picks);
+  setPhase(3);
+}
+
+function buildFileSlots(picks){
+  const slots=document.getElementById('file-slots');
+  uploadedFiles={};
+
+  // Always show 4 slots — filled with selected issues, rest grayed out
+  const allSlots=picks.concat(Array(Math.max(0,4-picks.length)).fill(null));
+  slots.innerHTML=allSlots.map((pick,i)=>{
+    if(!pick) return `<div class="file-slot empty-slot"><div class="slot-icon">—</div><div class="slot-label" style="color:var(--muted2)">Unused slot</div></div>`;
+    return `<label class="file-slot" id="slot-${pick.id}"
+      ondrop="handleSlotDrop(event,'${pick.id}')"
+      ondragover="event.preventDefault();document.getElementById('slot-${pick.id}').classList.add('drag')"
+      ondragleave="document.getElementById('slot-${pick.id}').classList.remove('drag')">
+      <input type="file" id="file-${pick.id}" accept=".csv,.txt,.html,.xlsx" onchange="handleSlotFile('${pick.id}')"/>
+      <div class="slot-icon">📄</div>
+      <div class="slot-label">${pick.title}</div>
+      <div class="slot-hint">${pick.screaming_frog_tab||pick.ser_section||'Export CSV from tool'}</div>
+      <div class="slot-status" id="slot-status-${pick.id}"></div>
+    </label>`;
+  }).join('');
+
+  updateStep3Btn();
+}
+
+function handleSlotFile(id){
+  const f=document.getElementById('file-'+id).files[0];
+  if(f) readSlotFile(f,id);
+}
+function handleSlotDrop(e,id){
+  e.preventDefault();
+  document.getElementById('slot-'+id).classList.remove('drag');
+  const f=e.dataTransfer.files[0];
+  if(f) readSlotFile(f,id);
+}
+function readSlotFile(file,id){
+  const r=new FileReader();
+  r.onload=e=>{
+    uploadedFiles[id]={name:file.name,content:e.target.result};
+    document.getElementById('slot-'+id).classList.add('loaded');
+    document.getElementById('slot-status-'+id).textContent='✓ '+file.name;
+    updateStep3Btn();
+  };
+  r.readAsText(file);
+}
+function updateStep3Btn(){
+  const picks=currentPicks.filter(i=>selectedIssues.includes(i.id));
+  const anyUploaded=picks.some(p=>uploadedFiles[p.id]);
+  // Allow running even without files (Claude will work from summary context)
+  document.getElementById('step3-btn').disabled=false;
+  document.getElementById('step3-btn').textContent=anyUploaded?'Generate tickets →':'Generate tickets (from summary) →';
+}
+
+// ── STEP 3: GENERATE ──
+async function runStep3(){
+  document.getElementById('step3').classList.remove('active');
+  document.getElementById('loading-box').style.display='block';
+  document.getElementById('loading-title').textContent='Building tickets and checklists...';
+  document.getElementById('loading-sub').textContent='Analyzing each issue file — this takes 20-40 seconds';
+  document.getElementById('stream-feed').innerHTML='';
+
+  const picks=currentPicks.filter(i=>selectedIssues.includes(i.id));
+
+  let prompt=`You are a senior technical SEO engineer. Analyze these ${picks.length} SEO issues for Carepatron (carepatron.com, ~20k page healthcare SaaS) and generate detailed dev tickets and validation checklists.
+
+Original audit summary:
+${summaryText}
+
+Issues to analyze:
+${picks.map((p,i)=>{
+  const file=uploadedFiles[p.id];
+  return `
+--- ISSUE ${i+1}: ${p.title} [${p.priority}] ---
+Category: ${p.category}
+Affected: ${p.affected_count||'unknown'} URLs
+Impact: ${p.impact}
+${file?`File data (${file.name}):\n${file.content.substring(0,8000)}`:'(No file uploaded — base analysis on summary context)'}`;
+}).join('\n')}
+
+Return ONLY valid JSON, no markdown:
+{
+  "run_summary": "<1 sentence: what this sprint fixes>",
+  "health_score": <estimated 0-100 based on issues found>,
+  "key_insights": ["<metric-led insight 1>","<insight 2>","<insight 3>"],
+  "issues": [
+    {
+      "id": "<same id from input e.g. P1>",
+      "title": "<issue title>",
+      "priority": "Critical|High|Medium|Low",
+      "category": "<category>",
+      "affected_count": <number>,
+      "affected_urls": ["<url1>","<url2>","<url3>"],
+      "diagnosis": "<what is wrong, be specific>",
+      "seo_impact": "<how this hurts rankings/traffic>",
+      "root_cause": "<technical reason>",
+      "effort": "Low|Medium|High",
+      "story_points": <1|2|3|5|8 — 1=trivial config, 2=simple template edit, 3=moderate work+testing, 5=complex multi-template change, 8=large architectural change>,
+      "sp_rationale": "<1 sentence explaining why this score — e.g. 'Requires updating 3 page templates plus staging validation'>",
+      "fix_steps": ["<concrete step 1>","<step 2>","<step 3>"],
+      "clickup_ticket": "TITLE: [SEO] <issue title>\\n\\nWhat:\\n<1 sentence — what needs to be done>\\n\\nWhy it matters:\\n<1 sentence on SEO impact>\\n\\nRecommended fix:\\n<Clear, direct instruction — what exactly to change and how. Be specific, not vague.>\\n\\nSteps to fix:\\n1. <concrete step>\\n2. <concrete step>\\n3. <concrete step>\\n\\nSample affected URLs:\\n<list URLs from the file one per line with a dash. If no file, list the most likely affected URL patterns>",
+      "validation_checklist": [
+        {"step": "<check 1 — e.g. Re-crawl page in Screaming Frog>", "tool": "<tool to use>"},
+        {"step": "<check 2>", "tool": "<tool>"},
+        {"step": "<check 3>", "tool": "<tool>"},
+        {"step": "<check 4>", "tool": "<tool>"}
+      ]
+    }
+  ],
+  "quick_wins": [
+    {
+      "title": "<what to do — short, action-led>",
+      "steps": ["<step 1 — specific, no dev needed>","<step 2>","<step 3>"]
+    }
+  ],
+  "investigation_notes": "<any cross-issue patterns or dependencies>"
+}`;
+
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','anthropic-dangerous-direct-browser-access':'true'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens:6000,
+        stream:true,
+        system:'You are a senior technical SEO engineer. Return only valid JSON, no markdown.',
+        messages:[{role:'user',content:prompt}]
+      })
+    });
+    if(!res.ok){ const e=await res.json(); throw new Error(e.error?.message||'API error'); }
+
+    const reader=res.body.getReader(), dec=new TextDecoder();
+    let raw='', buf='', found=0;
+    while(true){
+      const {done,value}=await reader.read(); if(done) break;
+      buf+=dec.decode(value,{stream:true});
+      const lines=buf.split('\n'); buf=lines.pop()||'';
+      for(const line of lines){
+        if(!line.startsWith('data: ')) continue;
+        const d=line.slice(6).trim(); if(d==='[DONE]') continue;
+        try{
+          const evt=JSON.parse(d);
+          if(evt.type==='content_block_delta'&&evt.delta?.text){
+            raw+=evt.delta.text;
+            const tokens=Math.round(raw.length/4);
+            document.getElementById('loading-title').textContent='Building tickets... '+tokens+' tokens';
+            // Show tickets as they appear
+            const re=/"title":\s*"([^"]+)"[\s\S]*?"priority":\s*"([^"]+)"/g;
+            let m; const sf=document.getElementById('stream-feed'); sf.innerHTML='';
+            while((m=re.exec(raw))!==null){
+              const div=document.createElement('div'); div.className='stream-item';
+              div.innerHTML='<span style="color:var(--green)">✓</span> Ticket ready: '+m[1]+' ['+m[2]+']';
+              sf.appendChild(div);
+            }
+          }
+        }catch(e){}
+      }
+    }
+
+    const parsed=JSON.parse(raw.replace(/```json|```/g,'').trim());
+
+    // Save run
+    const runId='run_'+Date.now();
+    APP.currentRun=runId;
+    const run={
+      id:runId,
+      date:new Date().toISOString(),
+      summary:parsed.run_summary,
+      health_score:parsed.health_score,
+      key_insights:parsed.key_insights||[],
+      quick_wins:parsed.quick_wins||[],
+      investigation_notes:parsed.investigation_notes||'',
+      issue_ids:[]
+    };
+    (parsed.issues||[]).forEach(issue=>{
+      const key=runId+'_'+issue.id;
+      APP.issues[key]={...issue,runId,status:'tofix',checks:{}};
+      run.issue_ids.push(key);
+    });
+    APP.runs.push(run);
+    saveState();
+
+    document.getElementById('loading-box').style.display='none';
+    renderResults(parsed,runId);
+    renderDashboard();
+    setPhase(4);
+    document.getElementById('step4').classList.add('active');
+
+  }catch(err){
+    document.getElementById('loading-box').style.display='none';
+    document.getElementById('step3').classList.add('active');
+    alert('Error: '+err.message);
+  }
+}
+
+// ── RENDER RESULTS ──
+function renderResults(data,runId){
+  const score=data.health_score||0;
+  const color=score>=70?'var(--green)':score>=40?'var(--orange)':'var(--red)';
+  const insights=data.key_insights||[];
+  const dotColors=['var(--red)','var(--orange)','var(--blue)','var(--green)','var(--purple)'];
+  const qw=data.quick_wins||[];
+
+  document.getElementById('results-header').innerHTML=`
+    <div class="results-top">
+      <div class="res-score">
+        <div class="res-score-num" style="color:${color}">${score}</div>
+        <div class="res-score-lbl">Health Score</div>
+      </div>
+      <div class="res-meta">
+        <div class="res-summary">${data.run_summary||''}</div>
+        ${insights.length?`<div class="res-insights">${insights.map((ins,i)=>`<div class="res-insight"><span class="ri-dot" style="background:${dotColors[i%5]}"></span><span>${ins}</span></div>`).join('')}</div>`:''}
+        <div class="res-bar"><div class="res-bar-fill" style="width:${score}%"></div></div>
+        <div class="res-pills">
+          <span class="res-pill"><span class="res-pill-dot" style="background:var(--red)"></span>${(data.issues||[]).filter(i=>i.priority==='Critical').length} Critical</span>
+          <span class="res-pill"><span class="res-pill-dot" style="background:var(--orange)"></span>${(data.issues||[]).filter(i=>i.priority==='High').length} High</span>
+          <span class="res-pill"><span class="res-pill-dot" style="background:var(--blue)"></span>${(data.issues||[]).filter(i=>i.priority==='Medium').length} Medium</span>
+          <span class="res-pill"><span class="res-pill-dot" style="background:var(--green)"></span>${(data.issues||[]).filter(i=>i.priority==='Low').length} Low</span>
+        </div>
+        ${qw.length?`<div class="res-actions"><button class="btn btn-teal btn-sm" onclick="copyQuickWins('${runId}')">⚡ Copy Quick Wins</button></div>`:''}
+      </div>
+    </div>`;
+
+  document.getElementById('run-date').textContent=new Date().toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+
+  // Sprint summary
+  const issues=data.issues||[];
+  document.getElementById('sprint-summary').style.display='block';
+  const totalSP = issues.reduce((sum,i)=>sum+(i.story_points||0),0);
+  const spColor = totalSP<=5?'var(--green)':totalSP<=10?'var(--orange)':'var(--red)';
+  const spNote  = totalSP<=5?'light sprint':totalSP<=10?'moderate sprint':'heavy — consider splitting';
+  document.getElementById('sprint-summary-title').innerHTML='📦 This sprint — push these to dev &nbsp;<span style="font-family:\'JetBrains Mono\',monospace;font-size:12px;font-weight:700;color:'+spColor+';background:rgba(255,255,255,.6);padding:2px 10px;border-radius:20px">'+totalSP+'sp · '+spNote+'</span>';
+  document.getElementById('sprint-items').innerHTML=issues.map((i,idx)=>{
+    const pColors={Critical:'var(--red)',High:'var(--orange)',Medium:'var(--blue)',Low:'var(--green)'};
+    return `<div class="sprint-row">
+      <span class="sprint-row-num">${idx+1}</span>
+      <span style="flex:1;font-weight:500">${i.title}</span>
+      <span style="font-size:11px;color:var(--muted)">${i.effort} effort</span>
+      ${i.story_points?`<span style="font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;color:var(--purple);background:var(--purple-l);padding:2px 7px;border-radius:4px">${i.story_points}sp</span>`:''}
+    </div>`;
+  }).join('');
+
+  // Tabs
+  document.getElementById('res-tabs').innerHTML=`
+    <button class="res-tab active" onclick="switchResTab('issues',this)">All Issues<span class="rbadge">${issues.length}</span></button>
+    <button class="res-tab" onclick="switchResTab('tickets',this)">📋 Tickets<span class="rbadge">${issues.length}</span></button>
+    <button class="res-tab" onclick="switchResTab('notes',this)">🔬 Notes</button>`;
+
+  document.getElementById('res-tab-contents').innerHTML=`
+    <div id="restab-issues" class="res-tab-content active">${renderIssueList(issues,runId)}</div>
+    <div id="restab-tickets" class="res-tab-content">${renderAllTickets(issues,runId)}</div>
+    <div id="restab-notes" class="res-tab-content">${renderNotes(data)}</div>`;
+}
+
+function renderIssueList(issues,runId){
+  if(!issues.length) return '<p style="padding:40px;text-align:center;color:var(--muted)">No issues.</p>';
+  const pE={Critical:'🔴',High:'🟠',Medium:'🔵',Low:'🟢'};
+  const pCls={Critical:'p-crit',High:'p-high',Medium:'p-med',Low:'p-low'};
+  const pColors={Critical:['var(--red-l)','var(--red)'],High:['var(--orange-l)','var(--orange)'],Medium:['var(--blue-l)','var(--blue)'],Low:['var(--green-l)','var(--green)']};
+  const eCls={Low:'effort-low',Medium:'effort-med',High:'effort-high'};
+  let html='';
+  ['Critical','High','Medium','Low'].forEach(p=>{
+    const grp=issues.filter(i=>i.priority===p); if(!grp.length) return;
+    html+=`<div class="p-section"><div class="p-label ${pCls[p]}">${pE[p]} ${p} — ${grp.length} issue${grp.length!==1?'s':''}</div>`;
+    grp.forEach(i=>{
+      const key=runId+'_'+i.id;
+      const stored=APP.issues[key]||{};
+      const status=stored.status||'tofix';
+      const[bg,fg]=pColors[p];
+      const urls=(i.affected_urls||[]).slice(0,4);
+      const checks=i.validation_checklist||[];
+      html+=`<div class="issue-card" id="card-${key}">
+        <div class="issue-hdr" onclick="toggleCard('${key}')">
+          <span class="i-cat" style="background:${bg};color:${fg}">${i.category||'SEO'}</span>
+          <span class="i-title">${i.title}</span>
+          ${i.affected_count?`<span class="i-count">${i.affected_count} URLs</span>`:''}
+          <span class="i-effort ${eCls[i.effort]||''}">${i.effort}</span>
+          ${i.story_points?`<span style="font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:var(--purple);background:var(--purple-l);padding:2px 8px;border-radius:4px">${i.story_points}sp</span>`:''}
+          <span class="s-badge s-${status}">${statusLabel(status)}</span>
+          <span class="i-chev">▼</span>
+        </div>
+        <div class="issue-body"><div class="issue-inner">
+          <div class="i-grid">
+            <div>
+              <div class="blk"><div class="blk-t">Diagnosis</div><p>${i.diagnosis||''}</p></div>
+              <div class="blk"><div class="blk-t">SEO Impact</div><p>${i.seo_impact||''}</p></div>
+              ${i.story_points?`<div class="blk"><div class="blk-t">Story Points</div><p><span style="font-family:'JetBrains Mono',monospace;font-weight:700;font-size:16px;color:var(--purple)">${i.story_points}sp</span> &nbsp;${i.sp_rationale||''}</p></div>`:''}
+              <div class="blk"><div class="blk-t">Root Cause</div><p>${i.root_cause||''}</p></div>
+            </div>
+            <div>
+              <div class="blk"><div class="blk-t">Fix Steps</div><ul>${(i.fix_steps||[]).map(s=>'<li>'+s+'</li>').join('')}</ul></div>
+              ${urls.length?`<div class="url-block"><div class="blk-t">Sample URLs</div>${urls.map(u=>'<div class="url-item">'+esc(u)+'</div>').join('')}</div>`:''}
+            </div>
+          </div>
+          <div class="ticket-box">
+            <div class="ticket-hdr">📋 ClickUp Ticket <button class="ticket-copy" onclick="event.stopPropagation();copyTicket('${key}',this)">Copy</button></div>
+            <div class="ticket-body" id="tkt-${key}">${esc(i.clickup_ticket||'')}</div>
+          </div>
+          ${checks.length?`<div class="checklist-box">
+            <div class="checklist-hdr">✅ Validation Checklist <button class="checklist-copy" onclick="event.stopPropagation();copyChecklist('${key}',this)">Copy</button></div>
+            <div class="checklist-body" id="chk-${key}">
+              ${checks.map((c,ci)=>{
+                const checked=(stored.checks||{})[ci];
+                return `<div class="check-item">
+                  <div class="check-box${checked?' checked':''}" id="chkbox-${key}-${ci}" onclick="event.stopPropagation();toggleCheck('${key}',${ci})">${checked?'✓':''}</div>
+                  <div class="check-text"><strong>${c.step}</strong>${c.tool?` <span style="font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace">[${c.tool}]</span>`:''}</div>
+                </div>`;
+              }).join('')}
+            </div>
+          </div>`:''}
+          <div class="status-row">
+            <span class="status-lbl">Status:</span>
+            ${['tofix','wip','fixed','done'].map(s=>`<button class="status-btn${status===s?' active':''} s-${s}" onclick="event.stopPropagation();setStatus('${key}','${s}')">${statusLabel(s)}</button>`).join('')}
+          </div>
+        </div></div>
+      </div>`;
+    });
+    html+='</div>';
+  });
+  return html;
+}
+
+function renderAllTickets(issues,runId){
+  return `<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden">
+    ${issues.map(i=>`<div style="border-bottom:1px solid var(--border)">
+      <div style="padding:11px 15px;background:var(--s2);display:flex;justify-content:space-between;align-items:center">
+        <strong>[${i.priority}] ${i.title}</strong>
+        <button class="btn btn-ghost btn-sm" onclick="copyTicket('${runId}_${i.id}',this)">Copy</button>
+      </div>
+      <div id="tkt-${runId}_${i.id}" style="padding:13px 15px;font-family:'JetBrains Mono',monospace;font-size:11px;white-space:pre-wrap;line-height:1.8">${esc(i.clickup_ticket||'')}</div>
+    </div>`).join('')}
+  </div>`;
+}
+
+function renderQw(wins){
+  return (wins||[]).map((w)=>{
+    // normalize — old runs saved as plain strings
+    const title = typeof w === 'string' ? w : (w.title||'');
+    const steps = typeof w === 'string' ? [] : (w.steps||[]);
+    const stepsHtml = steps.map((s,si)=>`<div class="qw-step"><span class="qw-step-num">${si+1}</span><span>${s}</span></div>`).join('');
+    const bodyHtml = steps.length ? `<div class="qw-item-body"><div style="font-size:11px;font-weight:700;color:var(--green);text-transform:uppercase;letter-spacing:.05em;padding:8px 0 4px">How to do this</div>${stepsHtml}</div>` : '';
+    const arrowHtml = steps.length ? '<span class="qw-item-arrow">▼</span>' : '';
+    return `<div class="qw-item"><div class="qw-item-hdr" onclick="this.parentElement.classList.toggle('open')"><span style="color:var(--green);font-size:11px">⚡</span><span>${title}</span>${arrowHtml}</div>${bodyHtml}</div>`;
+  }).join('');
+}
+
+function renderNotes(data){
+  const qw=data.quick_wins||[];
+  return `<div class="notes-card">
+    <div class="blk-t">Investigation Notes</div>
+    <p style="margin-top:8px;font-size:13px;line-height:1.8;color:var(--muted)">${(data.investigation_notes||'None').replace(/\n/g,'<br>')}</p>
+    ${qw.length?`<div style="margin-top:20px"><div class="blk-t" style="margin-bottom:8px">⚡ Quick Wins (no dev needed)</div>${renderQw(qw)}</div>`:''}
+  </div>`;
+}
+
+// ── DASHBOARD ──
+function renderDashboard(){
+  const runs=APP.runs||[];
+
+  // Runs summary card
+  document.getElementById('dash-runs-summary').innerHTML=runs.length
+    ?`<div style="font-size:24px;font-family:'Instrument Serif',serif;margin-bottom:4px">${runs.length}</div><div style="font-size:12px;color:var(--muted)">audit run${runs.length!==1?'s':''} completed</div>`
+    :'<div style="font-size:13px;color:var(--muted)">No runs yet.</div>';
+
+  // History table
+  if(!runs.length){
+    document.getElementById('dash-history').innerHTML=`<div class="empty-dash"><div class="empty-dash-icon">📋</div><div class="empty-dash-text">No audit runs yet</div><div class="empty-dash-hint">Start a new run from the Current Run tab</div></div>`;
+  } else {
+    document.getElementById('dash-history').innerHTML=`<table class="history-table">
+      <thead><tr><th>Date</th><th>Summary</th><th>Score</th><th>Issues</th><th></th></tr></thead>
+      <tbody>${runs.slice().reverse().map(r=>{
+        const color=r.health_score>=70?'var(--green)':r.health_score>=40?'var(--orange)':'var(--red)';
+        const issueKeys=r.issue_ids||[];
+        const resolved=issueKeys.filter(k=>{const i=APP.issues[k];return i&&(i.status==='fixed'||i.status==='done');}).length;
+        return `<tr>
+          <td><span style="font-family:'JetBrains Mono',monospace;font-size:11px">${new Date(r.date).toLocaleDateString('en-US',{month:'short',day:'numeric'})}</span></td>
+          <td style="max-width:280px;font-size:12px;color:var(--muted)">${r.summary||'—'}</td>
+          <td><span style="font-family:'Instrument Serif',serif;font-size:18px;color:${color}">${r.health_score||'—'}</span></td>
+          <td><span style="font-size:12px">${resolved}/${issueKeys.length} resolved</span></td>
+          <td><button class="btn btn-ghost btn-sm" onclick="loadRun('${r.id}')">View</button></td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table>`;
+  }
+
+  // Sprint (current open issues)
+  const openIssues=Object.values(APP.issues).filter(i=>i.status==='tofix'||i.status==='wip');
+  if(!openIssues.length){
+    document.getElementById('dash-sprint').innerHTML='<div style="font-size:13px;color:var(--muted)">No open issues. 🎉</div>';
+  } else {
+    const pColors={Critical:'var(--red)',High:'var(--orange)',Medium:'var(--blue)',Low:'var(--green)'};
+    document.getElementById('dash-sprint').innerHTML=`<div class="sprint-list">${openIssues.map(i=>`
+      <div class="sprint-item">
+        <span class="sprint-dot" style="background:${pColors[i.priority]||'var(--muted)'}"></span>
+        <span class="sprint-title">${i.title}</span>
+        <span class="sprint-status s-badge s-${i.status}">${statusLabel(i.status)}</span>
+      </div>`).join('')}</div>`;
+  }
+}
+
+function loadRun(runId){
+  const run=APP.runs.find(r=>r.id===runId); if(!run) return;
+  const issues=Object.values(APP.issues).filter(i=>i.runId===runId);
+  APP.currentRun=runId;
+  renderResults({
+    run_summary:run.summary,
+    health_score:run.health_score,
+    key_insights:run.key_insights||[],
+    quick_wins:run.quick_wins||[],
+    investigation_notes:run.investigation_notes||'',
+    issues:issues
+  },runId);
+  document.getElementById('run-date').textContent=new Date(run.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+  setPhase(4);
+  document.getElementById('step4').classList.add('active');
+  // Switch to audit tab
+  document.querySelectorAll('.main-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('audit-tab-btn').classList.add('active');
+  document.querySelectorAll('.main-tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-audit').classList.add('active');
+  showToast('Loaded run from '+new Date(run.date).toLocaleDateString());
+}
+
+function startNewRun(){
+  uploadedFiles={}; selectedIssues=[]; currentPicks=[];
+  document.getElementById('summary-input').value='';
+  s1FileContent=''; s1ImgBase64=''; s1ImgMime='';
+  switchInputMode('paste');
+  document.getElementById('s1-file-drop').classList.remove('loaded');
+  document.getElementById('s1-file-label').textContent='Drop CSV, HTML or TXT export here';
+  document.getElementById('s1-file-status').textContent='';
+  document.getElementById('s1-img-drop').classList.remove('loaded');
+  document.getElementById('s1-img-label').textContent='Drop a screenshot of your audit dashboard';
+  document.getElementById('s1-img-preview').style.display='none';
+  document.getElementById('s1-img-icon').style.display='block';
+  document.getElementById('priority-grid').innerHTML='';
+  document.getElementById('file-slots').innerHTML='';
+  setPhase(1);
+  // Switch to audit tab
+  document.querySelectorAll('.main-tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('audit-tab-btn').classList.add('active');
+  document.querySelectorAll('.main-tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-audit').classList.add('active');
+}
+
+function pushToDashboard(){
+  renderDashboard();
+  document.querySelectorAll('.main-tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.main-tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelector('.main-tab').classList.add('active');
+  document.getElementById('tab-dashboard').classList.add('active');
+  showToast('Saved to dashboard!');
+}
+
+// ── INTERACTIONS ──
+function switchResTab(id,btn){
+  document.querySelectorAll('.res-tab').forEach(t=>t.classList.remove('active')); btn.classList.add('active');
+  document.querySelectorAll('.res-tab-content').forEach(t=>t.classList.remove('active'));
+  document.getElementById('restab-'+id)?.classList.add('active');
+}
+function toggleCard(key){ document.getElementById('card-'+key)?.classList.toggle('open'); }
+function toggleCheck(key,ci){
+  const stored=APP.issues[key]; if(!stored) return;
+  if(!stored.checks) stored.checks={};
+  stored.checks[ci]=!stored.checks[ci];
+  saveState();
+  const box=document.getElementById('chkbox-'+key+'-'+ci);
+  if(box){ box.classList.toggle('checked',stored.checks[ci]); box.textContent=stored.checks[ci]?'✓':''; }
+}
+function setStatus(key,status){
+  if(!APP.issues[key]) return;
+  APP.issues[key].status=status; saveState();
+  const card=document.getElementById('card-'+key); if(!card) return;
+  card.querySelectorAll('.status-btn').forEach(b=>b.classList.remove('active'));
+  card.querySelector('.s-'+status)?.classList.add('active');
+  const badge=card.querySelector('.s-badge');
+  if(badge){ badge.className='s-badge s-'+status; badge.textContent=statusLabel(status); }
+  renderDashboard();
+  showToast('Status: '+statusLabel(status));
+}
+function statusLabel(s){ return {tofix:'To Fix',wip:'In Progress',fixed:'Fixed',done:'✓ Done'}[s]||s; }
+function copyTicket(key,btn){
+  const el=document.getElementById('tkt-'+key); if(!el) return;
+  navigator.clipboard.writeText(el.textContent).then(()=>{ if(btn){btn.textContent='✓';setTimeout(()=>btn.textContent='Copy',1500);} showToast('Copied!'); });
+}
+function copyChecklist(key,btn){
+  const stored=APP.issues[key]; if(!stored) return;
+  const checks=(stored.validation_checklist||[]).map((c,i)=>`[ ] ${c.step}${c.tool?' ['+c.tool+']':''}`).join('\n');
+  navigator.clipboard.writeText(checks).then(()=>{ if(btn){btn.textContent='✓';setTimeout(()=>btn.textContent='Copy',1500);} showToast('Checklist copied!'); });
+}
+function copyAllTickets(){
+  if(!APP.currentRun) return;
+  const t=Object.values(APP.issues).filter(i=>i.runId===APP.currentRun).map(i=>i.clickup_ticket||'').join('\n\n---\n\n');
+  navigator.clipboard.writeText(t).then(()=>showToast('All tickets copied'));
+}
+function copyQuickWins(runId){
+  const run=APP.runs.find(r=>r.id===runId); if(!run) return;
+  const qwText = (run.quick_wins||[]).map(w=>{
+    if(typeof w === 'string') return '→ '+w;
+    const steps = (w.steps||[]).map((s,i)=>`  ${i+1}. ${s}`).join('\n');
+    return '→ '+w.title+(steps?'\n'+steps:'');
+  }).join('\n\n');
+  navigator.clipboard.writeText(qwText).then(()=>showToast('Quick wins copied!'));
+}
+function downloadReport(){
+  if(!APP.currentRun) return;
+  const run=APP.runs.find(r=>r.id===APP.currentRun);
+  const issues=Object.values(APP.issues).filter(i=>i.runId===APP.currentRun);
+  let txt='CAREPATRON SEO AUDIT RUN\n'+'='.repeat(40)+'\n';
+  txt+='Date: '+new Date().toLocaleString()+'\n';
+  if(run) txt+='Summary: '+run.summary+'\nHealth Score: '+run.health_score+'/100\n\n';
+  issues.forEach(i=>{
+    txt+='['+i.priority+'] '+i.title+'\nStatus: '+statusLabel(i.status)+'\n\n';
+    txt+=i.clickup_ticket+'\n\n';
+    txt+='VALIDATION CHECKLIST:\n'+(i.validation_checklist||[]).map((c,ci)=>`[ ] ${c.step}`).join('\n')+'\n\n'+'-'.repeat(30)+'\n\n';
+  });
+  const blob=new Blob([txt],{type:'text/plain'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='carepatron-seo-'+new Date().toISOString().split('T')[0]+'.txt'; a.click();
+  showToast('Downloaded');
+}
+function exportBackup(){
+  const blob=new Blob([JSON.stringify(APP,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  a.download='cp-seo-backup-'+new Date().toISOString().split('T')[0]+'.json'; a.click();
+  showToast('Backup saved');
+}
+function showToast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2500); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function renderIssueLog(){
+  const allIssues = Object.entries(APP.issues||{}).map(([key,i])=>({...i,_key:key}));
+
+  // Collect all unique sprints for filter dropdown
+  const sprints = [...new Set(allIssues.map(i=>i.sprint).filter(Boolean))].sort();
+  const sprintSel = document.getElementById('log-filter-sprint');
+  if(sprintSel){
+    const cur = sprintSel.value;
+    sprintSel.innerHTML = '<option value="">All sprints</option>' +
+      sprints.map(s=>`<option value="${s}"${s===cur?' selected':''}>${s}</option>`).join('') +
+      (!sprints.length ? '' : '');
+    sprintSel.value = cur;
+  }
+
+  // Filters
+  const fStatus   = document.getElementById('log-filter-status')?.value || '';
+  const fPriority = document.getElementById('log-filter-priority')?.value || '';
+  const fSprint   = document.getElementById('log-filter-sprint')?.value || '';
+  const fSearch   = (document.getElementById('log-search')?.value || '').toLowerCase();
+
+  let filtered = allIssues.filter(i=>{
+    if(fStatus   && i.status   !== fStatus)   return false;
+    if(fPriority && i.priority !== fPriority) return false;
+    if(fSprint   && (i.sprint||'') !== fSprint) return false;
+    if(fSearch   && !((i.title||'').toLowerCase().includes(fSearch) || (i.category||'').toLowerCase().includes(fSearch))) return false;
+    return true;
+  });
+
+  // Sort: open first, then by priority
+  const pOrder = {Critical:0,High:1,Medium:2,Low:3};
+  const sOrder = {tofix:0,wip:1,fixed:2,done:3};
+  filtered.sort((a,b)=> (sOrder[a.status]||0)-(sOrder[b.status]||0) || (pOrder[a.priority]||9)-(pOrder[b.priority]||9));
+
+  const countEl = document.getElementById('log-count');
+  if(countEl) countEl.textContent = filtered.length + ' issue' + (filtered.length!==1?'s':'');
+
+  const pColors = {Critical:['var(--red-l)','var(--red)'],High:['var(--orange-l)','var(--orange)'],Medium:['var(--blue-l)','var(--blue)'],Low:['var(--green-l)','var(--green)']};
+  const sBadge  = {tofix:'s-tofix',wip:'s-wip',fixed:'s-fixed',done:'s-done'};
+
+  const tbody = filtered.map(i=>{
+    const run = APP.runs.find(r=>r.id===i.runId);
+    const runDate = run ? new Date(run.date).toLocaleDateString('en-US',{month:'short',day:'numeric'}) : '—';
+    const[bg,fg] = pColors[i.priority]||['var(--s2)','var(--muted)'];
+    return `<tr>
+      <td><span class="issue-tag" style="background:${bg};color:${fg};font-size:10px;padding:3px 8px;border-radius:4px;font-family:'JetBrains Mono',monospace;font-weight:600">${i.priority}</span></td>
+      <td style="max-width:260px;font-weight:600">${i.title||'—'}</td>
+      <td style="color:var(--muted)">${i.category||'—'}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:var(--purple)">${i.story_points||'—'}</td>
+      <td><span class="s-badge ${sBadge[i.status]||''}" style="font-size:10px;padding:3px 9px;border-radius:20px;font-weight:600">${statusLabel(i.status)}</span></td>
+      <td><input class="sprint-input" type="text" placeholder="Sprint #" value="${esc(i.sprint||'')}" onchange="setIssueSprint('${i._key}',this.value)" onblur="renderIssueLog()" title="Enter sprint name e.g. Sprint 1 or Mar-2026"/></td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted2);white-space:nowrap">${runDate}</td>
+      <td>
+        <select onchange="setIssueStatusFromLog('${i._key}',this.value)" style="padding:3px 6px;border:1px solid var(--border);border-radius:4px;font-family:inherit;font-size:11px;background:var(--surface);outline:none">
+          ${['tofix','wip','fixed','done'].map(s=>`<option value="${s}"${i.status===s?' selected':''}>${statusLabel(s)}</option>`).join('')}
+        </select>
+      </td>
+      <td><button onclick="deleteIssue('${i._key}')" style="background:none;border:none;cursor:pointer;font-size:14px;color:var(--muted2);padding:2px 4px;border-radius:4px" title="Delete issue">🗑</button></td>
+    </tr>`;
+  }).join('');
+
+  const tableEl = document.getElementById('issue-log-table');
+  if(!tableEl) return;
+  if(!filtered.length){
+    tableEl.innerHTML='<div class="empty-dash" style="padding:40px;text-align:center;color:var(--muted)"><div style="font-size:32px;margin-bottom:12px">📋</div><div>No issues match your filters</div></div>';
+    return;
+  }
+  tableEl.innerHTML = `<div style="overflow-x:auto"><table class="log-table">
+    <thead><tr>
+      <th>Priority</th><th>Issue</th><th>Category</th><th>SP</th><th>Status</th><th>Sprint</th><th>Run date</th><th>Update</th><th></th>
+    </tr></thead>
+    <tbody>${tbody}</tbody>
+  </table></div>`;
+}
+
+function setIssueSprint(key, sprint){
+  if(!APP.issues[key]) return;
+  APP.issues[key].sprint = sprint.trim();
+  saveState();
+  showToast(sprint.trim() ? 'Sprint set: '+sprint.trim() : 'Sprint cleared');
+}
+
+function deleteIssue(key){
+  if(!confirm('Delete this issue? This cannot be undone.')) return;
+  delete APP.issues[key];
+  // also remove from run's issue_ids
+  APP.runs.forEach(r=>{ r.issue_ids=(r.issue_ids||[]).filter(k=>k!==key); });
+  saveState();
+  renderIssueLog();
+  renderDashboard();
+  showToast('Issue deleted');
+}
+
+function setIssueStatusFromLog(key, status){
+  if(!APP.issues[key]) return;
+  APP.issues[key].status = status;
+  saveState();
+  renderIssueLog();
+  renderDashboard();
+  showToast('Status: '+statusLabel(status));
+}
+
+// ── API KEY & STATUS ──
+function getApiKey(){ return localStorage.getItem('cp_api_key') || ''; }
+
+function saveApiKey(){
+  const val = document.getElementById('api-key-input').value.trim();
+  if(!val.startsWith('sk-ant-')){ showToast('Key should start with sk-ant-'); return; }
+  localStorage.setItem('cp_api_key', val);
+  showToast('API key saved — testing...');
+  checkApiStatus();
+}
+
+function buildHeaders(extra){
+  const h = {
+    'Content-Type':'application/json',
+    'anthropic-dangerous-direct-browser-access':'true',
+    'anthropic-version':'2023-06-01',
+    ...extra
+  };
+  const key = getApiKey();
+  if(key) h['x-api-key'] = key;
+  return h;
+}
+
+async function checkApiStatus(){
+  const bar  = document.getElementById('api-bar');
+  const dot  = document.getElementById('api-dot');
+  const msg  = document.getElementById('api-bar-msg');
+  const area = document.getElementById('api-key-area');
+
+  bar.className = 'api-bar checking';
+  dot.style.background = '#ca8a04';
+  msg.textContent = 'Checking API connection...';
+  area.style.display = 'none';
+
+  const key = getApiKey();
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers: buildHeaders(),
+      body: JSON.stringify({
+        model:'claude-haiku-4-5-20251001',
+        max_tokens:10,
+        messages:[{role:'user', content:'hi'}]
+      })
+    });
+    const data = await res.json();
+    if(res.ok){
+      bar.className = 'api-bar ok';
+      dot.style.background = 'var(--green)';
+      msg.textContent = key ? '✓ Connected — using your API key' : '✓ Connected — API ready';
+      area.style.display = 'none';
+    } else if(res.status === 401 || res.status === 403){
+      bar.className = 'api-bar error';
+      dot.style.background = 'var(--red)';
+      msg.textContent = '✗ API key invalid or unauthorized — check your key';
+      area.style.display = 'flex';
+      const inp = document.getElementById('api-key-input');
+      if(inp && key) inp.value = key;
+    } else {
+      bar.className = 'api-bar error';
+      dot.style.background = 'var(--red)';
+      msg.textContent = '✗ API error: ' + (data?.error?.message || res.status);
+      area.style.display = 'flex';
+    }
+  } catch(err){
+    bar.className = 'api-bar error';
+    dot.style.background = 'var(--red)';
+    msg.textContent = '✗ Cannot reach API — enter your Anthropic API key below';
+    area.style.display = 'flex';
+    const inp = document.getElementById('api-key-input');
+    if(inp && key) inp.value = key;
+  }
+}
+
+// Patch fetch to always inject key + required headers into Anthropic calls
+const _origFetch = window.fetch;
+window.fetch = function(url, opts={}){
+  if(typeof url === 'string' && url.includes('api.anthropic.com')){
+    const key = getApiKey();
+    opts.headers = {
+      'anthropic-dangerous-direct-browser-access':'true',
+      'anthropic-version':'2023-06-01',
+      ...(opts.headers||{}),
+    };
+    if(key) opts.headers['x-api-key'] = key;
+  }
+  return _origFetch(url, opts);
+};
+
+document.addEventListener('DOMContentLoaded',()=>{
+  checkApiStatus();
+  renderSerChip();
+  renderCwv();
+  renderDashboard();
+  // Restore last run if exists
+  if(APP.currentRun){
+    const run=APP.runs.find(r=>r.id===APP.currentRun);
+    if(run){
+      const issues=Object.values(APP.issues).filter(i=>i.runId===APP.currentRun);
+      renderResults({run_summary:run.summary,health_score:run.health_score,key_insights:run.key_insights||[],quick_wins:run.quick_wins||[],investigation_notes:run.investigation_notes||'',issues},APP.currentRun);
+      document.getElementById('run-date').textContent=new Date(run.date).toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric',year:'numeric'});
+      setPhase(4); document.getElementById('step4').classList.add('active');
+    }
+  }
+});
+</script>
+</body>
+</html>
